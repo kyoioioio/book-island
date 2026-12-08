@@ -179,6 +179,44 @@
             transition: opacity 0.15s ease, transform 0.15s ease;
         }
 
+        /* 互動式立體繪本紙張質感與 3D 翻頁動畫 */
+        .storybook-paper {
+            background: linear-gradient(135deg, #FFFDF7 0%, #FEF9E7 100%);
+            box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.08), 0 12px 28px -6px rgba(120, 53, 15, 0.14);
+            border: 2px solid #FDE68A;
+            transform-style: preserve-3d;
+        }
+        .page-flip-next {
+            animation: flipNext 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .page-flip-prev {
+            animation: flipPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes flipNext {
+            0% { opacity: 0.3; transform: perspective(1100px) rotateY(22deg) translateX(18px) scale(0.98); }
+            100% { opacity: 1; transform: perspective(1100px) rotateY(0deg) translateX(0) scale(1); }
+        }
+        @keyframes flipPrev {
+            0% { opacity: 0.3; transform: perspective(1100px) rotateY(-22deg) translateX(-18px) scale(0.98); }
+            100% { opacity: 1; transform: perspective(1100px) rotateY(0deg) translateX(0) scale(1); }
+        }
+
+        /* 語音朗讀聲波跳動動畫 */
+        .sound-wave span {
+            display: inline-block;
+            width: 3px;
+            height: 12px;
+            background-color: currentColor;
+            border-radius: 99px;
+            animation: soundBounce 0.75s ease-in-out infinite;
+        }
+        .sound-wave span:nth-child(2) { animation-delay: 0.15s; height: 16px; }
+        .sound-wave span:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+        @keyframes soundBounce {
+            0%, 100% { transform: scaleY(0.45); }
+            50% { transform: scaleY(1.15); }
+        }
+
         /* 自訂捲軸 */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #E0F2FE; border-radius: 10px; }
@@ -521,14 +559,80 @@
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
                     <i class="ph-fill ph-lighthouse text-amber-500 text-2xl shrink-0"></i>
                     <p class="text-xs sm:text-sm text-amber-900 font-medium">
-                        <strong>3D 燈塔試煉規則：</strong>共有 3 道閱讀理解關卡，答對 2 題以上即可在 3D 島嶼上<strong>點亮這座黃金旋轉光束燈塔</strong>並獲得布可能量！
+                        <strong>3D 燈塔試煉規則：</strong>可以先點「📖 開始閱讀故事」欣賞 4 頁互動繪本（支援語音朗讀），再挑戰 3 道閱讀理解關卡，答對 2 題以上即可點亮 3D 黃金旋轉光束燈塔！
                     </p>
                 </div>
 
-                <div class="flex justify-end gap-3 pt-2">
-                    <button onclick="closeQuizModal()" class="px-5 py-3 rounded-2xl font-bold text-slate-500 hover:bg-slate-100">稍後再讀</button>
-                    <button onclick="startQuizQuestions()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-6 py-3 rounded-2xl flex items-center gap-2">
-                        <i class="ph-fill ph-play-circle text-xl"></i> 開始三關卡試煉！
+                <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+                    <button onclick="closeQuizModal()" class="px-4 py-3 rounded-2xl font-bold text-slate-500 hover:bg-slate-100 text-sm">稍後再讀</button>
+                    <button onclick="startQuizQuestions()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-5 py-3 rounded-2xl flex items-center gap-1.5 text-sm">
+                        <i class="ph-fill ph-sword text-lg"></i> 直接開始試煉
+                    </button>
+                    <button onclick="startStoryReader()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-6 py-3 rounded-2xl flex items-center gap-2 text-sm sm:text-base ring-2 ring-amber-300">
+                        <i class="ph-fill ph-book-open-text text-xl"></i> 📖 開始閱讀故事
+                    </button>
+                </div>
+            </div>
+
+            <!-- 階段 1.5: 互動式「立體翻頁繪本閱讀器」 (Interactive Storybook Reader) -->
+            <div id="quiz-step-story" class="hidden space-y-4">
+                <!-- 繪本頂部控制工具列：語音朗讀、自動翻頁、字級調整 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 rounded-2xl pr-12">
+                    <div class="flex items-center gap-2">
+                        <button id="tts-toggle-btn" onclick="toggleStorySpeech()" class="btn-3d bg-rose-500 hover:bg-rose-400 text-white font-black px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
+                            <span id="tts-btn-icon">🔊</span>
+                            <span id="tts-btn-label">唸給我聽</span>
+                            <span id="tts-wave" class="sound-wave hidden ml-1"><span></span><span></span><span></span></span>
+                        </button>
+
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-white px-2.5 py-1.5 rounded-xl border border-amber-200 cursor-pointer select-none" title="唸完本頁後自動翻到下一頁">
+                            <input type="checkbox" id="tts-auto-next" checked class="accent-amber-500 w-3.5 h-3.5 rounded">
+                            <span>自動翻頁連讀</span>
+                        </label>
+                    </div>
+
+                    <!-- 字級調整按鈕 -->
+                    <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-amber-200">
+                        <span class="text-[11px] font-bold text-slate-400 px-1">字級</span>
+                        <button onclick="changeStoryFontSize(-1)" class="w-7 h-7 rounded-lg hover:bg-amber-100 font-black text-xs text-slate-700" title="縮小字體">A-</button>
+                        <button onclick="changeStoryFontSize(1)" class="w-7 h-7 rounded-lg hover:bg-amber-100 font-black text-sm text-slate-700" title="放大字體">A+</button>
+                    </div>
+                </div>
+
+                <!-- 3D 翻頁繪本內頁卡片 -->
+                <div id="storybook-page-card" class="storybook-paper rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+                    <div class="flex items-center justify-between text-xs font-black text-amber-700 mb-3">
+                        <span id="story-chapter-tag" class="bg-amber-200/70 px-3 py-1 rounded-full">第一章</span>
+                        <span id="story-page-indicator" class="bg-white/90 px-3 py-1 rounded-full border border-amber-200">第 1 / 4 頁</span>
+                    </div>
+
+                    <!-- 插畫場景區 -->
+                    <div id="story-illustration-box" class="w-full py-5 px-4 mb-4 rounded-2xl bg-gradient-to-br from-sky-50 via-white to-amber-50 border border-amber-100 flex flex-col items-center justify-center text-center shadow-inner">
+                        <div id="story-page-emoji" class="text-5xl sm:text-6xl mb-1.5 drop-shadow-sm select-none">🦊✉️🌲</div>
+                        <div id="story-page-caption" class="text-xs font-bold text-amber-800/80">迷霧森林的早晨</div>
+                    </div>
+
+                    <!-- 故事內文區 -->
+                    <p id="story-page-text" class="text-base sm:text-lg text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]">
+                        故事內容載入中...
+                    </p>
+
+                    <!-- 底部頁碼圓點進度 -->
+                    <div id="story-page-dots" class="flex justify-center gap-2 mt-5 pt-3 border-t border-amber-200/60"></div>
+                </div>
+
+                <!-- 繪本翻頁與前往測驗導覽列 -->
+                <div class="flex items-center justify-between gap-3 pt-1">
+                    <button id="story-prev-btn" onclick="prevStoryPage()" class="btn-3d bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-black px-4 sm:px-5 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
+                        ⬅️ 上一頁
+                    </button>
+
+                    <button onclick="backToBookIntro()" class="text-xs font-bold text-slate-400 hover:text-slate-600 underline hidden sm:inline">
+                        返回簡介
+                    </button>
+
+                    <button id="story-next-btn" onclick="nextStoryPage()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
+                        下一頁 ➡️
                     </button>
                 </div>
             </div>
@@ -688,6 +792,32 @@
                 coverBg: 'bg-gradient-to-br from-emerald-400 to-green-600',
                 coverEmoji: '🦊✉️',
                 summary: '小狐狸阿橘每天背著綠色郵差包穿梭在迷霧森林裡，為動物鄰居們送信。有一天，他撿到一封沒有寫收件人的神祕金色信封，展開了一場尋找信件主人的溫暖冒險！',
+                pages: [
+                    {
+                        chapter: '第 1 頁・森林裡的綠色郵差',
+                        emoji: '🦊🎒🌲',
+                        caption: '清晨的迷霧森林，小狐狸阿橘準時出發送信',
+                        text: '在綠意盎然的迷霧森林裡，小狐狸阿橘是大家最喜歡的「郵差」。每天太陽剛升起，阿橘就會背起心愛的綠色郵差包，沿著鋪滿松針的小路，把一封封充滿思念的信件送到松鼠、兔子和貓頭鷹的家門口。'
+                    },
+                    {
+                        chapter: '第 2 頁・樹根下的神祕金信封',
+                        emoji: '✨✉️🍂',
+                        caption: '老橡樹下閃閃發光的神祕金色信封',
+                        text: '這天下午，阿橘送完最後一封信準備回家時，發現老橡樹的樹根旁躺著一封「沒有寫收件人的金色信封」。信封上只畫著一顆小小的愛心與三片銀杏葉，到底會是誰不小心弄丟的呢？'
+                    },
+                    {
+                        chapter: '第 3 頁・循著銀杏葉找主人',
+                        emoji: '🦔🐿️💛',
+                        caption: '動物鄰居們一起幫忙尋找信封的主人',
+                        text: '阿橘沒有把信封私自拆開，而是沿路詢問每一位森林鄰居。終於，在銀杏樹林旁的刺蝟奶奶家門口，阿橘看到小刺蝟正急得團團轉——原來那是小刺蝟準備送給奶奶的生日感謝卡！'
+                    },
+                    {
+                        chapter: '第 4 頁・最溫暖的森林寶藏',
+                        emoji: '🎂🦊❤️',
+                        caption: '信守承諾與熱心助人是最棒的禮物',
+                        text: '刺蝟奶奶收到卡片後開心極了，還請大家一起吃剛烤好的橡果派。阿橘摸著吃得圓滾滾的肚子心想：「原來熱心助人與信守承諾，就是森林裡最珍貴的寶藏！」'
+                    }
+                ],
                 questions: [
                     { q: '小狐狸阿橘在森林裡擔任什麼工作？', options: ['森林巡守員', '郵差', '麵包師傅'], answer: 1 },
                     { q: '阿橘在路上撿到了什麼特別的東西？', options: ['沒有寫收件人的金色信封', '會發光的魔法石頭', '一張藏寶圖'], answer: 0 },
@@ -705,6 +835,32 @@
                 coverBg: 'bg-gradient-to-br from-teal-500 to-emerald-700',
                 coverEmoji: '🕰️🌳',
                 summary: '雙胞胎兄妹在百年老榕樹的樹洞裡，意外跌進了掌管四季時間的「滴答王國」。因為時間齒輪生鏽了，森林永遠停留在冬天，他們必須找出三把鑰匙修復大時鐘。',
+                pages: [
+                    {
+                        chapter: '第 1 頁・百年老榕樹的秘密通道',
+                        emoji: '🌳🕳️👧👦',
+                        caption: '穿過樹洞，來到神秘的地下世界',
+                        text: '週末午後，雙胞胎兄妹小傑與小涵在後山探險時，無意間鑽進了「百年老榕樹的樹洞」。一陣七彩光芒閃過，他們竟然跌進了一座充滿巨大鐘擺與齒輪的地下世界——「滴答王國」！'
+                    },
+                    {
+                        chapter: '第 2 頁・永遠停在冬天的森林',
+                        emoji: '❄️⚙️🕰️',
+                        caption: '生鏽的齒輪讓四季停止了轉動',
+                        text: '管理王國的發條貓頭鷹焦急地告訴他們：「因為時間齒輪生鏽卡住了，整個森林的時間永遠停留在寒冷的冬天，春天再也無法到來！」要重新啟動中央大時鐘，必須集齊「三把鑰匙」。'
+                    },
+                    {
+                        chapter: '第 3 頁・尋找三把時間鑰匙',
+                        emoji: '🗝️🗝️🗝️',
+                        caption: '同心協力通過勇氣與智慧考驗',
+                        text: '兄妹倆分頭合作，在冰封瀑布後找到了「勇氣銅鑰匙」、在迷霧鐘樓裡解開謎題拿到「智慧銀鑰匙」，最後在雪地小精靈的幫助下，從冰晶花叢裡拾起「希望金鑰匙」！'
+                    },
+                    {
+                        chapter: '第 4 頁・滴答！春天回來了',
+                        emoji: '🌸🌞🎶',
+                        caption: '大時鐘重新敲響，大地恢復生機',
+                        text: '當三把鑰匙同時轉動，中央大時鐘發出響亮的「噹——」一聲，生鏽的齒輪頓時閃閃發亮！冰雪融化、嫩芽冒出，森林迎來了溫暖的春天，兄妹倆也在笑聲中安全回到了老榕樹下。'
+                    }
+                ],
                 questions: [
                     { q: '雙胞胎兄妹是從哪裡進入滴答王國的？', options: ['水井底部', '百年老榕樹的樹洞', '閣樓的衣櫃'], answer: 1 },
                     { q: '滴答王國發生了什麼危機？', options: ['時間齒輪生鏽，季節停在冬天', '國王不見了', '森林發生大火'], answer: 0 },
@@ -722,6 +878,32 @@
                 coverBg: 'bg-gradient-to-br from-indigo-500 to-purple-700',
                 coverEmoji: '🚀🌱',
                 summary: '2050年，少年太空實習生小宇跟著科學團隊登陸火星。面對劇烈的溫差與缺乏液態水的紅色沙漠，他利用水耕技術與太陽能溫室，成功種出了第一朵火星向日葵！',
+                pages: [
+                    {
+                        chapter: '第 1 頁・登陸紅色星球',
+                        emoji: '🚀🔴👨‍🚀',
+                        caption: '2050 年，火星基地的綠色實驗任務',
+                        text: '2050年，少年太空實習生小宇搭乘「曙光號」太空船登陸火星。窗外是一望無際的紅色岩石沙漠，小宇肩負著一項重要任務：在荒涼的火星基地裡，建立第一座能提供氧氣與食物的小小植物園。'
+                    },
+                    {
+                        chapter: '第 2 頁・火星種植的兩大難題',
+                        emoji: '🌡️🏜️💧',
+                        caption: '劇烈溫差與缺水考驗著太空團隊',
+                        text: '然而，火星的環境比想像中嚴苛得多！白天與夜晚的「溫差極為劇烈」，加上地表「缺乏液態水」，第一批直接種在土壤裡的種子全都無法發芽，讓小宇感到十分沮喪。'
+                    },
+                    {
+                        chapter: '第 3 頁・水耕技術與太陽能溫室',
+                        emoji: '☀️🧪🌿',
+                        caption: '運用科學方法打造恆溫生態艙',
+                        text: '小宇沒有放棄，他翻閱地球農業資料後，決定改用「水耕技術與太陽能溫室」！他用太陽能板為溫室保溫，並將回收淨化的水加入營養液循環灌溉，細心調整每天的光照時間。'
+                    },
+                    {
+                        chapter: '第 4 頁・第一朵火星向日葵',
+                        emoji: '🌻✨🛸',
+                        caption: '金黃花朵在紅色星球上綻放希望',
+                        text: '經過四十五天的細心照料，溫室裡終於綻放出火星歷史上的第一朵金黃色「向日葵」！全體太空人看著朝氣蓬勃的花朵歡呼不已，這代表人類在宇宙永續生活又邁進了一大步。'
+                    }
+                ],
                 questions: [
                     { q: '小宇在火星上遇到的最大種植困難是什麼？', options: ['陽光太強', '溫差劇烈與缺乏液態水', '火星人把植物吃掉了'], answer: 1 },
                     { q: '小宇使用了哪種技術成功培育出植物？', options: ['水耕技術與太陽能溫室', '直接撒在沙地上', '用魔法藥水澆灌'], answer: 0 },
@@ -739,6 +921,32 @@
                 coverBg: 'bg-gradient-to-br from-sky-400 to-blue-600',
                 coverEmoji: '💧☁️',
                 summary: '跟著小水滴「波波」從大海出發！被太陽公公曬得暖洋洋後，波波變成水蒸氣飛上高空，和雲朵朋友們聚在一起，最後變身成涼爽的雨滴滋潤大地。',
+                pages: [
+                    {
+                        chapter: '第 1 頁・大海裡的小水滴波波',
+                        emoji: '🌊💧☀️',
+                        caption: '太陽公公照耀著蔚藍的大海',
+                        text: '在藍藍的大海裡，住著一顆愛冒險的小水滴「波波」。有一天中午，太陽公公發出溫暖的光芒照在海面上，波波被「太陽照射變熱蒸發」，身體變得輕飄飄的，變成透明的水蒸氣飛向天空！'
+                    },
+                    {
+                        chapter: '第 2 頁・高空裡的白雲派對',
+                        emoji: '☁️🎈🌬️',
+                        caption: '無數小水滴聚集成了蓬鬆的雲朵',
+                        text: '越飛越高，高空的空氣變得好涼爽！波波在空中遇到了成千上萬的水滴好朋友，大家遇冷後緊緊抱在一起，變成了一朵白白胖胖、像棉花糖一樣的「雲朵」，跟著微風四處旅行。'
+                    },
+                    {
+                        chapter: '第 3 頁・嘩啦啦！變成雨滴降落',
+                        emoji: '🌧️🌱🌈',
+                        caption: '滋潤森林與花草的甘霖',
+                        text: '雲朵裡的小水滴越聚越多，變得太重浮不動了！於是波波和朋友們化作清涼的雨滴，嘩啦啦地從天空降落下來，替口渴的小樹苗與花朵洗了一個舒服的澡，最後又順著小河回到大海媽媽的懷抱。'
+                    },
+                    {
+                        chapter: '第 4 頁・神奇的大自然水循環',
+                        emoji: '🔄🌍💧',
+                        caption: '永不停歇的水之旅行',
+                        text: '從大海蒸發、在空中變成雲、再化作雨水落回大地，這趟奇妙的旅程就是大自然最重要的「水的循環」。下次看到下雨時，別忘了跟正在旅行的小水滴波波揮揮手喔！'
+                    }
+                ],
                 questions: [
                     { q: '小水滴波波是受到什麼影響才飛上天空的？', options: ['太陽照射變熱蒸發', '被大風吹上去', '搭火箭上去'], answer: 0 },
                     { q: '許多小水滴在高空遇冷聚集在一起會變成什麼？', options: ['彩虹', '雲朵', '閃電'], answer: 1 },
@@ -756,6 +964,32 @@
                 coverBg: 'bg-gradient-to-br from-amber-500 to-red-600',
                 coverEmoji: '🏰🧱',
                 summary: '阿明在參觀台南安平古堡時，發現老城牆的紅磚縫隙裡藏著特殊的糯米與牡蠣殼灰配方！透過老建築師的解說，認識了四百年前大航海時代熱蘭遮城的歷史故事。',
+                pages: [
+                    {
+                        chapter: '第 1 頁・走進台南安平古堡',
+                        emoji: '🏯🌳☀️',
+                        caption: '老榕樹氣根盤繞的百年紅磚城牆',
+                        text: '假日這天，阿明跟著家人來到文化古都「台南市」參觀著名的安平古堡。站在高高的白色瞭望塔下，阿明撫摸著被老榕樹氣根緊緊抱住的古老紅磚牆，好奇這座城堡已經存在多久了。'
+                    },
+                    {
+                        chapter: '第 2 頁・四百年前的熱蘭遮城',
+                        emoji: '⛵🗺️🏰',
+                        caption: '大航海時代的重要貿易據點',
+                        text: '導覽員爺爺笑著告訴阿明：「安平古堡在四百年前叫做『熱蘭遮城』！」那時是大航海時代，來自世界各地的商船都會航行到這裡交換絲綢、瓷器與蔗糖，是台灣歷史上非常繁榮的起點。'
+                    },
+                    {
+                        chapter: '第 3 頁・三合土的天然建築魔法',
+                        emoji: '🧱🍚🦪',
+                        caption: '糯米汁與牡蠣殼灰讓紅磚牆歷久彌新',
+                        text: '阿明又問：「以前沒有現代水泥，為什麼城牆這麼堅固呢？」爺爺指著磚縫裡的白色灰漿說：「古人非常聰明，他們將紅糖水、『糯米汁與牡蠣殼灰』混合攪拌，製成超堅固的三合土來砌牆！」'
+                    },
+                    {
+                        chapter: '第 4 頁・守護家鄉的文化記憶',
+                        emoji: '📸✨❤️',
+                        caption: '每一塊紅磚都訴說著歷史故事',
+                        text: '聽完解說後，阿明對古人的智慧佩服得五體投地！他在筆記本裡畫下安平古堡與紅磚牆的樣子，決定要把這段屬於台南家鄉的精彩歷史分享給班上同學聽。'
+                    }
+                ],
                 questions: [
                     { q: '安平古堡在四百年前被稱為什麼城？', options: ['赤嵌樓', '熱蘭遮城', '億載金城'], answer: 1 },
                     { q: '古人砌磚牆時，除了紅磚還加入了什麼天然材料讓牆壁更堅固？', options: ['糯米汁與牡蠣殼灰', '水泥與鋼筋', '樹葉與泥巴'], answer: 0 },
@@ -773,6 +1007,32 @@
                 coverBg: 'bg-gradient-to-br from-orange-500 to-amber-700',
                 coverEmoji: '💡📜',
                 summary: '愛迪生、萊特兄弟與居禮夫人在成功之前，其實經歷了上千次的失敗！翻開歷史上偉大科學家的實驗筆記，看看他們如何從錯誤中找出線索，最終改變了全世界。',
+                pages: [
+                    {
+                        chapter: '第 1 頁・寫滿紅叉叉的實驗本',
+                        emoji: '📓❌🔬',
+                        caption: '成功背後的無數次嘗試',
+                        text: '我們在課本裡常看到偉大發明家的光榮成就，但你知道嗎？在博物館珍藏的實驗手稿中，其實寫滿了密密麻麻的修改痕跡與失敗紀錄，每一項偉大發明都來自上千次的反覆測試。'
+                    },
+                    {
+                        chapter: '第 2 頁・點亮黑夜的六千種燈絲',
+                        emoji: '💡🔥🕯️',
+                        caption: '愛迪生把每次失敗當成排除錯誤的線索',
+                        text: '發明家愛迪生在改良電燈泡時，測試了超過六千種不同的材料當作燈絲。當助手感嘆又失敗時，愛迪生卻樂觀地說：「我們沒有失敗，我們只是又成功找出了六千種不適合的材料！」'
+                    },
+                    {
+                        chapter: '第 3 頁・飛向藍天的萊特兄弟',
+                        emoji: '🛩️🌬️👨‍🔧',
+                        caption: '不斷記錄數據、調整機翼設計',
+                        text: '同樣的，「萊特兄弟」在製造人類第一架動力飛機時，也經歷了無數次滑翔墜落。他們每次都會冷靜「記錄原因並調整方法繼續嘗試」，親自打造風洞測試機翼角度，終於在1903年成功飛上藍天！'
+                    },
+                    {
+                        chapter: '第 4 頁・不怕失敗的科學家精神',
+                        emoji: '🏆🧠✨',
+                        caption: '從錯誤中學習，就是最強的超能力',
+                        text: '翻完這本筆記本我們就會明白：歷史上發明家成功的真正秘訣，並不是從來不會犯錯，而是「不怕失敗並從錯誤中學習」！只要保持好奇心繼續嘗試，每個人都能成為小小發明家。'
+                    }
+                ],
                 questions: [
                     { q: '這本書主要想傳達科學家成功的秘訣是什麼？', options: ['運氣很好', '不怕失敗並從錯誤中學習', '從來不會犯錯'], answer: 1 },
                     { q: '書中提到哪一對兄弟發明了人類第一架動力飛機？', options: ['萊特兄弟', '格林兄弟', '馬力歐兄弟'], answer: 0 },
@@ -790,6 +1050,32 @@
                 coverBg: 'bg-gradient-to-br from-rose-400 to-red-500',
                 coverEmoji: '🐲🔥',
                 summary: '小雷只要一不開心就會噴出大火，把朋友的棉花糖都烤焦了！在貓頭鷹奶奶的教導下，小雷學會了「深呼吸數到十」的魔法，把生氣的火焰變成了溫暖營火。',
+                pages: [
+                    {
+                        chapter: '第 1 頁・一點就著的噴火龍小雷',
+                        emoji: '🐲💢🔥',
+                        caption: '糟糕！小雷一生氣又噴出大火啦',
+                        text: '紅通通的小噴火龍「小雷」有個大煩惱：只要積木倒了、或是排隊輪不到他，小雷一生氣就會忍不住「會噴出大火」！結果把小兔子的棉花糖烤成了黑炭，大家嚇得都不敢靠近他。'
+                    },
+                    {
+                        chapter: '第 2 頁・貓頭鷹奶奶的神奇魔法',
+                        emoji: '🦉✨🌬️',
+                        caption: '用溫柔的深呼吸把怒火吹散',
+                        text: '小雷難過地躲在山洞裡哭泣。這時，充滿智慧的「貓頭鷹奶奶」飛了過來，溫柔地教小雷一個冷靜情緒的魔法：「當肚子覺得熱呼呼快生氣時，先閉上眼睛，『深呼吸數到十』！」'
+                    },
+                    {
+                        chapter: '第 3 頁・一、二、三……呼！',
+                        emoji: '😌🍃🎈',
+                        caption: '小雷成功控制住脾氣了！',
+                        text: '隔天在遊樂場，小雷的氣球不小心被樹枝戳破了！正當鼻孔又要冒煙時，小雷趕緊想起貓頭鷹奶奶的話，慢慢吸氣、吐氣：「一、二、三……十！」神奇的事情發生了，大火竟然變成了溫柔的小火花！'
+                    },
+                    {
+                        chapter: '第 4 頁・最受歡迎的營火小幫手',
+                        emoji: '🏕️🍡🥳',
+                        caption: '學會管理情緒，友誼變得更甜蜜',
+                        text: '現在的小雷再也不會亂發脾氣了！露營的時候，他還會用剛剛好溫度的火焰幫大家烤香噴噴的棉花糖，成為森林裡最受歡迎的好夥伴！'
+                    }
+                ],
                 questions: [
                     { q: '小雷生氣的時候會發生什麼事？', options: ['會噴出大火', '會變成石頭', '會大哭一場'], answer: 0 },
                     { q: '誰教小雷控制脾氣的方法？', options: ['獅子國王', '貓頭鷹奶奶', '小兔子'], answer: 1 },
@@ -807,6 +1093,32 @@
                 coverBg: 'bg-gradient-to-br from-pink-400 to-purple-500',
                 coverEmoji: '🥐✨',
                 summary: '每當月亮升起，街角的雲朵麵包店就會飄出陣陣香氣。小貓咪師傅用星光麵粉與彩虹果醬烤出會飛的麵包，邀請失眠的小動物們一起享用美味的宵夜。',
+                pages: [
+                    {
+                        chapter: '第 1 頁・月亮升起時的秘密開張',
+                        emoji: '🌙🏪🐱',
+                        caption: '午夜十二點，街角的燈光亮了起來',
+                        text: '白天安安靜靜的街角小屋，每當「月亮升起的午夜」鐘聲敲響，門牌就會翻轉成「雲朵麵包店」！戴著高高廚師帽的小貓咪師傅準時繫上圍裙，準備舉辦專屬於夜貓子朋友的午夜派對。'
+                    },
+                    {
+                        chapter: '第 2 頁・星光麵粉與彩虹果醬',
+                        emoji: '⭐🥣🌈',
+                        caption: '大烤箱裡傳來陣陣香甜氣息',
+                        text: '小貓咪師傅揉麵團的秘方與眾不同！他用月光篩過的「星光麵粉與彩虹果醬」，捏出雲朵可頌與星星布里歐，放進大烤箱裡烘烤，香氣沿著煙囪飄滿了整座夜空。'
+                    },
+                    {
+                        chapter: '第 3 頁・會飛起來的神奇麵包！',
+                        emoji: '🥐🎈🐭',
+                        caption: '咬一口，整個人輕飄飄飛上天花板',
+                        text: '睡不著的小老鼠、刺蝟和刺繡小鳥循著香氣推門進來。大家咬下一口剛出爐的雲朵麵包，驚喜地發現「麵包會飛起來，讓人心情愉快」！所有的煩惱與緊張瞬間飛到了九霄雲外。'
+                    },
+                    {
+                        chapter: '第 4 頁・帶著微笑進入甜蜜夢鄉',
+                        emoji: '😴💤🌟',
+                        caption: '最幸福的午夜點心時光',
+                        text: '派對結束後，小動物們喝了一杯溫熱的洋甘菊牛奶，心滿意足地回到溫暖的小窩。在雲朵麵包的祝福下，大家很快就帶著甜甜的微笑進入了香甜夢鄉。'
+                    }
+                ],
                 questions: [
                     { q: '雲朵麵包店在什麼時候會舉辦派對？', options: ['大清早', '中午十二點', '月亮升起的午夜'], answer: 2 },
                     { q: '小貓咪師傅用了什麼特別的材料做麵包？', options: ['星光麵粉與彩虹果醬', '巧克力與草莓', '胡蘿蔔與青菜'], answer: 0 },
@@ -1895,7 +2207,7 @@
                     </div>
 
                     <button onclick="openBookChallenge('${book.id}')" class="w-full btn-3d ${isDone ? 'bg-emerald-500 hover:bg-emerald-400 text-white' : 'bg-amber-400 hover:bg-amber-300 text-amber-950'} font-black py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
-                        ${isDone ? '<i class="ph-fill ph-lighthouse"></i> 燈塔已點亮 (再次挑戰)' : `<i class="ph-fill ph-sword"></i> 開始闖關 (+${book.energy}⚡)`}
+                        ${isDone ? '<i class="ph-fill ph-book-open-text"></i> 重溫故事與燈塔' : `<i class="ph-fill ph-book-open-text"></i> 閱讀故事與闖關 (+${book.energy}⚡)`}
                     </button>
                 </div>`;
             }).join('');
@@ -2017,9 +2329,12 @@
         }
 
         // =========================================================================
-        // 5. 閱讀理解三關卡測驗與心得日誌邏輯
+        // 5. 互動式立體繪本閱讀器、中文語音朗讀 (TTS) 與三關卡測驗邏輯
         // =========================================================================
         let currentQuizBook = null;
+        let currentStoryPageIdx = 0;
+        let storyFontLevel = 0; // -1: 小, 0: 標準, 1: 大, 2: 特大
+        let isSpeakingStory = false;
         let currentQuestionIdx = 0;
         let quizScore = 0;
         let hasAnsweredCurrent = false;
@@ -2027,6 +2342,7 @@
         function openBookChallenge(bookId) {
             const book = BOOKS.find(b => b.id === bookId);
             if (!book) return;
+            stopStorySpeech();
             currentQuizBook = book;
             const island = ISLANDS.find(i => i.id === book.islandId);
 
@@ -2042,12 +2358,14 @@
             document.getElementById('modal-book-summary').textContent = book.summary;
 
             document.getElementById('quiz-step-intro').classList.remove('hidden');
+            document.getElementById('quiz-step-story').classList.add('hidden');
             document.getElementById('quiz-step-questions').classList.add('hidden');
             document.getElementById('quiz-step-result').classList.add('hidden');
             document.getElementById('quiz-modal').classList.remove('hidden');
         }
 
         function closeQuizModal() {
+            stopStorySpeech();
             document.getElementById('quiz-modal').classList.add('hidden');
             renderIslandsMap();
         }
@@ -2064,10 +2382,207 @@
             }
         }
 
+        // ---- 繪本閱讀器控制函式 ----
+        function startStoryReader() {
+            if (!currentQuizBook || !currentQuizBook.pages) {
+                startQuizQuestions();
+                return;
+            }
+            stopStorySpeech();
+            currentStoryPageIdx = 0;
+            document.getElementById('quiz-step-intro').classList.add('hidden');
+            document.getElementById('quiz-step-questions').classList.add('hidden');
+            document.getElementById('quiz-step-result').classList.add('hidden');
+            document.getElementById('quiz-step-story').classList.remove('hidden');
+            renderStoryPage('next');
+        }
+
+        function backToBookIntro() {
+            stopStorySpeech();
+            document.getElementById('quiz-step-story').classList.add('hidden');
+            document.getElementById('quiz-step-intro').classList.remove('hidden');
+        }
+
+        function renderStoryPage(direction = 'next') {
+            const pages = currentQuizBook.pages;
+            const page = pages[currentStoryPageIdx];
+            const total = pages.length;
+
+            // 套用 3D 翻頁動畫
+            const card = document.getElementById('storybook-page-card');
+            card.classList.remove('page-flip-next', 'page-flip-prev');
+            void card.offsetWidth; // 觸發 reflow 重啟動畫
+            card.classList.add(direction === 'prev' ? 'page-flip-prev' : 'page-flip-next');
+
+            document.getElementById('story-chapter-tag').textContent = page.chapter;
+            document.getElementById('story-page-indicator').textContent = `第 ${currentStoryPageIdx + 1} / ${total} 頁`;
+            document.getElementById('story-page-emoji').textContent = page.emoji;
+            document.getElementById('story-page-caption').textContent = page.caption;
+            document.getElementById('story-page-text').textContent = page.text;
+
+            // 更新頁碼圓點
+            document.getElementById('story-page-dots').innerHTML = pages.map((_, idx) => `
+                <button onclick="jumpToStoryPage(${idx})" class="h-2.5 rounded-full transition-all ${idx === currentStoryPageIdx ? 'w-7 bg-amber-500' : 'w-2.5 bg-amber-200 hover:bg-amber-300'}" title="第 ${idx + 1} 頁"></button>
+            `).join('');
+
+            // 上一頁按鈕狀態
+            const prevBtn = document.getElementById('story-prev-btn');
+            prevBtn.disabled = currentStoryPageIdx === 0;
+
+            // 下一頁 / 最後一頁前往測驗按鈕
+            const nextBtn = document.getElementById('story-next-btn');
+            if (currentStoryPageIdx === total - 1) {
+                nextBtn.className = 'btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 animate-pulse-glow';
+                nextBtn.innerHTML = '🎉 讀完了！前往三關卡試煉';
+            } else {
+                nextBtn.className = 'btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5';
+                nextBtn.innerHTML = '下一頁 ➡️';
+            }
+        }
+
+        function jumpToStoryPage(idx) {
+            const wasSpeaking = isSpeakingStory;
+            stopStorySpeech();
+            const dir = idx < currentStoryPageIdx ? 'prev' : 'next';
+            currentStoryPageIdx = idx;
+            renderStoryPage(dir);
+            if (wasSpeaking) speakCurrentStoryPage();
+        }
+
+        function prevStoryPage() {
+            if (currentStoryPageIdx > 0) {
+                const wasSpeaking = isSpeakingStory;
+                stopStorySpeech();
+                currentStoryPageIdx--;
+                renderStoryPage('prev');
+                if (wasSpeaking) speakCurrentStoryPage();
+            }
+        }
+
+        function nextStoryPage() {
+            const total = currentQuizBook.pages.length;
+            if (currentStoryPageIdx < total - 1) {
+                const wasSpeaking = isSpeakingStory;
+                stopStorySpeech();
+                currentStoryPageIdx++;
+                renderStoryPage('next');
+                if (wasSpeaking) speakCurrentStoryPage();
+            } else {
+                // 讀完最後一頁，直接進入三關卡試煉
+                stopStorySpeech();
+                startQuizQuestions();
+            }
+        }
+
+        function changeStoryFontSize(delta) {
+            storyFontLevel = Math.max(-1, Math.min(2, storyFontLevel + delta));
+            const textEl = document.getElementById('story-page-text');
+            const sizeClasses = ['text-sm sm:text-base', 'text-base sm:text-lg', 'text-lg sm:text-xl', 'text-xl sm:text-2xl'];
+            textEl.className = `${sizeClasses[storyFontLevel + 1]} text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]`;
+        }
+
+        // ---- Web Speech API 中文語音朗讀功能 ----
+        function toggleStorySpeech() {
+            if (isSpeakingStory) {
+                stopStorySpeech();
+            } else {
+                speakCurrentStoryPage();
+            }
+        }
+
+        function speakCurrentStoryPage() {
+            if (!('speechSynthesis' in window)) {
+                showToast('⚠️ 您的瀏覽器不支援語音朗讀功能喔！');
+                return;
+            }
+            window.speechSynthesis.cancel();
+
+            const page = currentQuizBook.pages[currentStoryPageIdx];
+            // 組合章節與內文進行自然朗讀
+            const cleanChapter = page.chapter.replace('・', '，');
+            const utter = new SpeechSynthesisUtterance(`${cleanChapter}。${page.text}`);
+            utter.lang = 'zh-TW';
+            utter.rate = 0.92; // 適合兒童聆聽的親切語速
+            utter.pitch = 1.05;
+
+            // 優先挑選台灣繁體中文語音
+            const voices = window.speechSynthesis.getVoices();
+            const twVoice = voices.find(v => v.lang.includes('zh-TW') || v.lang.includes('zh_TW'))
+                         || voices.find(v => v.lang.includes('zh'));
+            if (twVoice) utter.voice = twVoice;
+
+            utter.onstart = () => {
+                isSpeakingStory = true;
+                updateTTSButtonUI(true);
+            };
+
+            utter.onend = () => {
+                const autoNext = document.getElementById('tts-auto-next')?.checked;
+                const hasMorePages = currentQuizBook && currentStoryPageIdx < currentQuizBook.pages.length - 1;
+                if (isSpeakingStory && autoNext && hasMorePages) {
+                    currentStoryPageIdx++;
+                    renderStoryPage('next');
+                    setTimeout(() => speakCurrentStoryPage(), 450);
+                } else {
+                    isSpeakingStory = false;
+                    updateTTSButtonUI(false);
+                }
+            };
+
+            utter.onerror = () => {
+                isSpeakingStory = false;
+                updateTTSButtonUI(false);
+            };
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        function stopStorySpeech() {
+            isSpeakingStory = false;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            updateTTSButtonUI(false);
+        }
+
+        function updateTTSButtonUI(speaking) {
+            const btn = document.getElementById('tts-toggle-btn');
+            const icon = document.getElementById('tts-btn-icon');
+            const label = document.getElementById('tts-btn-label');
+            const wave = document.getElementById('tts-wave');
+            if (!btn) return;
+
+            if (speaking) {
+                btn.classList.remove('bg-rose-500', 'hover:bg-rose-400');
+                btn.classList.add('bg-amber-500', 'hover:bg-amber-400');
+                icon.textContent = '⏹️';
+                label.textContent = '停止朗讀';
+                wave.classList.remove('hidden');
+            } else {
+                btn.classList.remove('bg-amber-500', 'hover:bg-amber-400');
+                btn.classList.add('bg-rose-500', 'hover:bg-rose-400');
+                icon.textContent = '🔊';
+                label.textContent = '唸給我聽';
+                wave.classList.add('hidden');
+            }
+        }
+
+        // 支援鍵盤左右方向鍵快速翻閱繪本
+        document.addEventListener('keydown', (e) => {
+            const storyStep = document.getElementById('quiz-step-story');
+            const modal = document.getElementById('quiz-modal');
+            if (!modal.classList.contains('hidden') && !storyStep.classList.contains('hidden')) {
+                if (e.key === 'ArrowLeft') prevStoryPage();
+                if (e.key === 'ArrowRight') nextStoryPage();
+            }
+        });
+
         function startQuizQuestions() {
+            stopStorySpeech();
             currentQuestionIdx = 0;
             quizScore = 0;
             document.getElementById('quiz-step-intro').classList.add('hidden');
+            document.getElementById('quiz-step-story').classList.add('hidden');
             document.getElementById('quiz-step-questions').classList.remove('hidden');
             renderCurrentQuestion();
         }
