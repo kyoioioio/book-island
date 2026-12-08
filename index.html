@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>布可探險島 | 兒童遊戲化閱讀挑戰平台</title>
+    <title>布可探險島 3D | 兒童遊戲化閱讀挑戰平台</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans TC & Fredoka -->
@@ -12,6 +12,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Three.js & OrbitControls (r128 CDN, 穩定支援 GitHub Pages) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <!-- Canvas Confetti for celebrations -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
@@ -38,14 +41,12 @@
                     },
                     animation: {
                         'float': 'float 4s ease-in-out infinite',
-                        'float-delayed': 'float 4s ease-in-out 2s infinite',
-                        'bounce-slow': 'bounce 3s infinite',
                         'pulse-glow': 'pulseGlow 2s infinite',
                     },
                     keyframes: {
                         float: {
                             '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-10px)' },
+                            '50%': { transform: 'translateY(-8px)' },
                         },
                         pulseGlow: {
                             '0%, 100%': { boxShadow: '0 0 0 0 rgba(251, 191, 36, 0.7)' },
@@ -59,13 +60,12 @@
 
     <style>
         body {
-            background-color: #F0F9FF;
-            background-image: radial-gradient(#BAE6FD 2px, transparent 2px);
-            background-size: 32px 32px;
+            background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 50%, #F0F9FF 100%);
+            min-height: 100vh;
             overflow-x: hidden;
         }
 
-        /* 遊戲感立體按鈕 */
+        /* 遊戲感 3D 立體按鈕 */
         .btn-3d {
             transition: all 0.15s ease;
             box-shadow: 0 5px 0 rgba(0,0,0,0.18);
@@ -79,68 +79,150 @@
             box-shadow: 0 2px 0 rgba(0,0,0,0.18);
         }
 
-        /* 書本封面立體效果 */
-        .book-cover {
-            box-shadow: -6px 6px 15px rgba(0,0,0,0.15), inset 4px 0 6px rgba(255,255,255,0.4), inset -2px 0 4px rgba(0,0,0,0.15);
-            border-radius: 4px 14px 14px 4px;
-            position: relative;
+        /* 玻璃擬態懸浮介面 */
+        .glass-hud {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.15);
         }
-        .book-cover::before {
+
+        /* 3D 場景容器 */
+        #world-3d-wrapper {
+            position: relative;
+            width: 100%;
+            height: 68vh;
+            min-height: 480px;
+            max-height: 740px;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 45px -12px rgba(2, 132, 199, 0.3), inset 0 0 0 4px rgba(255, 255, 255, 0.8);
+            background: radial-gradient(circle at 50% 25%, #7DD3FC 0%, #0284C7 100%);
+        }
+        #three-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+            outline: none;
+        }
+        #three-canvas:active {
+            cursor: grabbing;
+        }
+
+        /* CSS 3D 立體翻轉書封特效 */
+        .book-3d-scene {
+            perspective: 1100px;
+        }
+        .book-3d-card {
+            transform-style: preserve-3d;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .book-3d-scene:hover .book-3d-card {
+            transform: rotateY(-18deg) rotateX(6deg) translateY(-6px);
+        }
+        .book-cover-3d {
+            position: relative;
+            border-radius: 4px 16px 16px 4px;
+            transform-style: preserve-3d;
+            box-shadow: -10px 12px 22px rgba(15, 23, 42, 0.22), inset 5px 0 10px rgba(255,255,255,0.45), inset -2px 0 5px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        /* 書背溝槽 */
+        .book-cover-3d::before {
             content: '';
             position: absolute;
-            left: 10px;
+            left: 12px;
             top: 0;
             bottom: 0;
-            width: 3px;
-            background: rgba(0,0,0,0.12);
+            width: 4px;
+            background: linear-gradient(90deg, rgba(0,0,0,0.22), rgba(255,255,255,0.35));
+            z-index: 2;
+        }
+        /* 書頁側面厚度與光澤掃過 */
+        .book-cover-3d::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(125deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 75%);
+            transform: translateX(-120%);
+            transition: transform 0.65s ease;
+            pointer-events: none;
+        }
+        .book-3d-scene:hover .book-cover-3d::after {
+            transform: translateX(120%);
+        }
+
+        /* 3D 榮譽徽章立體金屬質感 */
+        .badge-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .badge-3d.unlocked {
+            background: linear-gradient(145deg, #FFFBEB, #FEF3C7);
+            box-shadow: 0 8px 0 #F59E0B, 0 14px 20px rgba(245, 158, 11, 0.25);
+        }
+        .badge-3d.unlocked:hover {
+            transform: translateY(-5px) rotateX(10deg) rotateY(-8deg);
+            box-shadow: 0 12px 0 #D97706, 0 18px 26px rgba(245, 158, 11, 0.35);
         }
 
         /* 頭像外框特效 */
         .frame-default { border: 4px solid #FBBF24; }
-        .frame-royal { border: 5px solid #F59E0B; box-shadow: 0 0 15px #FBBF24; }
-        .frame-galaxy { border: 5px solid #8B5CF6; box-shadow: 0 0 15px #C084FC; }
-        .frame-forest { border: 5px solid #10B981; box-shadow: 0 0 15px #34D399; }
+        .frame-royal { border: 4px solid #F59E0B; box-shadow: 0 0 16px #FBBF24, inset 0 0 8px #FDE68A; }
+        .frame-galaxy { border: 4px solid #8B5CF6; box-shadow: 0 0 16px #C084FC, inset 0 0 8px #DDD6FE; }
+
+        /* 3D 懸浮標籤提示 */
+        #island-tooltip {
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
 
         /* 自訂捲軸 */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #E0F2FE; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb { background: #7DD3FC; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #38BDF8; }
+        ::-webkit-scrollbar-thumb { background: #38BDF8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0284C7; }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-amber-200">
 
-    <!-- 頂部導覽與探險家狀態列 -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-sky-200 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 py-3">
+    <!-- ==================== 頂部探險家玻璃擬態 HUD 狀態列 ==================== -->
+    <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3">
+        <div class="max-w-7xl mx-auto glass-hud rounded-3xl px-4 sm:px-6 py-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 
-                <!-- 平台 Logo -->
-                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('map')">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md transform -rotate-3">
-                        <i class="ph-fill ph-planet text-3xl"></i>
+                <!-- 平台 3D Logo -->
+                <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('map')">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg transform -rotate-3 group-hover:rotate-3 transition">
+                        <i class="ph-fill ph-globe-hemisphere-east text-3xl"></i>
                     </div>
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-sky-900 flex items-center gap-1.5">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-sky-950 flex items-center gap-1.5">
                             布可探險島
-                            <span class="text-xs font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full border border-amber-300">閱讀樂園</span>
+                            <span class="text-xs font-black bg-gradient-to-r from-sky-500 to-indigo-500 text-white px-2.5 py-0.5 rounded-full shadow-sm">3D 世界</span>
                         </h1>
-                        <p class="text-xs text-slate-500 hidden sm:block">閱讀好書・點亮島嶼・收集布可能量！</p>
+                        <p class="text-xs text-slate-500 hidden sm:block">自由旋轉 3D 島嶼・閱讀闖關・點亮黃金知識燈塔！</p>
                     </div>
                 </div>
 
-                <!-- 學生探險家狀態卡片 -->
-                <div class="flex items-center gap-3 sm:gap-5 bg-sky-50 px-3 sm:px-4 py-2 rounded-2xl border-2 border-sky-200">
-                    <!-- 頭像與稱號 -->
+                <!-- 學生探險家即時 HUD 面板 -->
+                <div class="flex items-center gap-2.5 sm:gap-4 bg-sky-50/90 px-3 sm:px-4 py-2 rounded-2xl border-2 border-sky-200/80 shadow-inner">
+                    <!-- 頭像、外框與 3D 噴火龍陪伴徽記 -->
                     <div class="flex items-center gap-2.5">
-                        <div id="header-avatar-box" class="w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl frame-default relative cursor-pointer" onclick="switchTab('passport')" title="點擊查看個人護照">
-                            <span id="header-avatar">🦊</span>
-                            <span id="header-level-badge" class="absolute -bottom-1 -right-1 bg-sky-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full border border-white">Lv.1</span>
+                        <div class="relative">
+                            <div id="header-avatar-box" class="w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl frame-default relative cursor-pointer transition hover:scale-105" onclick="switchTab('passport')" title="點擊查看閱讀護照">
+                                <span id="header-avatar">🦊</span>
+                                <span id="header-level-badge" class="absolute -bottom-1 -right-1 bg-sky-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full border border-white">Lv.1</span>
+                            </div>
+                            <!-- 若已解鎖噴火龍夥伴，顯示迷你漂浮龍標誌 -->
+                            <span id="hud-dragon-pet" class="hidden absolute -top-2 -left-2 text-base animate-bounce" title="3D 噴火龍小雷陪伴中！">🐲</span>
                         </div>
                         <div class="hidden md:block">
                             <div class="flex items-center gap-1.5">
-                                <span id="header-name" class="font-bold text-sm text-slate-800">小探險家</span>
-                                <span id="header-rank" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">見習水手</span>
+                                <span id="header-name" class="font-black text-sm text-slate-800">小探險家</span>
+                                <span id="header-rank" class="text-[11px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">見習小水手</span>
                             </div>
                             <!-- 經驗值進度條 -->
                             <div class="w-32 h-2 bg-sky-200 rounded-full mt-1.5 overflow-hidden">
@@ -149,11 +231,19 @@
                         </div>
                     </div>
 
-                    <!-- 分隔線 -->
-                    <div class="h-8 w-0.5 bg-sky-200"></div>
+                    <div class="h-8 w-0.5 bg-sky-200 hidden sm:block"></div>
+
+                    <!-- 已點亮燈塔數 -->
+                    <div class="flex items-center gap-1.5 bg-sky-100/80 px-2.5 py-1.5 rounded-xl border border-sky-300" title="已點亮的 3D 知識燈塔數量">
+                        <i class="ph-fill ph-lighthouse text-sky-600 text-lg"></i>
+                        <div>
+                            <div class="text-[10px] font-bold text-sky-800 leading-none">點亮燈塔</div>
+                            <div id="header-lighthouses" class="text-sm sm:text-base font-black text-sky-700 leading-tight font-display">0/8</div>
+                        </div>
+                    </div>
 
                     <!-- 布可能量 (點數) -->
-                    <div class="flex items-center gap-2 bg-amber-100/80 px-3 py-1.5 rounded-xl border border-amber-300">
+                    <div class="flex items-center gap-1.5 bg-amber-100/90 px-3 py-1.5 rounded-xl border border-amber-300">
                         <i class="ph-fill ph-lightning text-amber-500 text-xl animate-pulse"></i>
                         <div>
                             <div class="text-[10px] font-bold text-amber-800 leading-none">布可能量</div>
@@ -163,88 +253,132 @@
                 </div>
             </div>
 
-            <!-- 導覽分頁按鈕列 -->
-            <nav class="flex items-center justify-start sm:justify-center gap-2 mt-3 pt-2 border-t border-sky-100 overflow-x-auto pb-1">
-                <button onclick="switchTab('map')" id="tab-map" class="nav-btn active flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap transition-all bg-sky-600 text-white shadow-md">
-                    <i class="ph-fill ph-compass text-lg"></i> 探險地圖・任務挑戰
+            <!-- 導覽切換按鈕列 -->
+            <nav class="flex items-center justify-start sm:justify-center gap-2 mt-3 pt-2.5 border-t border-sky-200/60 overflow-x-auto pb-1">
+                <button onclick="switchTab('map')" id="tab-map" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-black text-sm whitespace-nowrap transition-all bg-sky-600 text-white shadow-md">
+                    <i class="ph-fill ph-cube text-lg"></i> 3D 探險地圖
                 </button>
-                <button onclick="switchTab('library')" id="tab-library" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap transition-all bg-white text-slate-600 hover:bg-sky-100">
-                    <i class="ph-fill ph-books text-lg text-emerald-500"></i> 書香圖書館
+                <button onclick="switchTab('library')" id="tab-library" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-black text-sm whitespace-nowrap transition-all bg-white/80 text-slate-600 hover:bg-sky-100">
+                    <i class="ph-fill ph-books text-lg text-emerald-500"></i> 3D 分級書香圖書館
                 </button>
-                <button onclick="switchTab('store')" id="tab-store" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap transition-all bg-white text-slate-600 hover:bg-sky-100">
+                <button onclick="switchTab('store')" id="tab-store" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-black text-sm whitespace-nowrap transition-all bg-white/80 text-slate-600 hover:bg-sky-100">
                     <i class="ph-fill ph-storefront text-lg text-amber-500"></i> 獎勵兌換所
                 </button>
-                <button onclick="switchTab('passport')" id="tab-passport" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap transition-all bg-white text-slate-600 hover:bg-sky-100">
+                <button onclick="switchTab('passport')" id="tab-passport" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-black text-sm whitespace-nowrap transition-all bg-white/80 text-slate-600 hover:bg-sky-100">
                     <i class="ph-fill ph-identification-card text-lg text-purple-500"></i> 閱讀護照與徽章
                 </button>
             </nav>
         </div>
     </header>
 
-    <!-- 主要內容區 -->
-    <main class="max-w-7xl mx-auto px-4 py-6 pb-20">
+    <!-- ==================== 主要內容區 ==================== -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-20">
 
-        <!-- ==================== 1. 探險地圖 / 任務挑戰 ==================== -->
-        <section id="view-map" class="space-y-6">
-            <!-- 歡迎橫幅與今日任務提示 -->
-            <div class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 rounded-3xl p-5 sm:p-6 text-white shadow-lg relative overflow-hidden">
-                <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div>
-                        <span class="inline-block bg-white/20 backdrop-blur-sm text-xs font-bold px-3 py-1 rounded-full mb-2">
-                            🏝️ 航行進度：<span id="map-progress-text">0 / 8</span> 座知識燈塔已點亮
-                        </span>
-                        <h2 class="text-2xl sm:text-3xl font-black mb-1">歡迎來到布可探險島！</h2>
-                        <p class="text-sky-100 text-sm sm:text-base">選擇下方的主題島嶼，閱讀指定好書並通過「三道知識試煉」，就能點亮燈塔並獲得布可能量！</p>
+        <!-- ==================== 1. 3D 互動探險世界地圖 ==================== -->
+        <section id="view-map" class="space-y-5">
+            
+            <!-- Three.js 3D WebGL 畫布與懸浮控制層 -->
+            <div id="world-3d-wrapper">
+                <canvas id="three-canvas"></canvas>
+
+                <!-- 左上：操作提示與寫心得快捷鈕 -->
+                <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                    <div class="glass-hud px-3.5 py-2 rounded-2xl text-xs font-bold text-sky-950 flex items-center gap-2 pointer-events-auto">
+                        <i class="ph-fill ph-hand-pointing text-sky-600 text-lg"></i>
+                        <span>拖曳旋轉・滾輪縮放・<strong>點擊 3D 島嶼或燈塔</strong>直接闖關！</span>
                     </div>
-                    <button onclick="openReflectionModal()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-5 py-3 rounded-2xl flex items-center gap-2 text-sm shrink-0">
-                        <i class="ph-fill ph-pencil-simple-line text-xl"></i> 寫心得賺額外能量 (+30)
+
+                    <button onclick="openReflectionModal()" class="pointer-events-auto btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-4 py-2 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm">
+                        <i class="ph-fill ph-pencil-simple-line text-lg"></i> 閱讀心得日誌 (+30⚡)
                     </button>
                 </div>
-                <!-- 裝飾背景圓圈 -->
-                <i class="ph-fill ph-island text-9xl text-white/10 absolute -right-4 -bottom-6 pointer-events-none"></i>
+
+                <!-- 滑鼠指到 3D 物件時的即時懸浮標籤 -->
+                <div id="island-tooltip" class="opacity-0 fixed z-50 bg-slate-900/90 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border border-white/20">
+                    點擊開始挑戰
+                </div>
+
+                <!-- 底部中央：3D 視角快速飛行切換按鈕列 -->
+                <div class="absolute bottom-4 left-3 right-3 flex justify-center pointer-events-none">
+                    <div class="glass-hud p-2 rounded-2xl flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pointer-events-auto">
+                        <button onclick="flyToIsland('overview')" id="cam-overview" class="cam-btn bg-sky-600 text-white px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition shadow-sm">
+                            <i class="ph-fill ph-compass"></i> 全景俯瞰
+                        </button>
+                        <button onclick="flyToIsland('forest')" id="cam-forest" class="cam-btn bg-white/90 hover:bg-emerald-50 text-emerald-800 px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition border border-emerald-200">
+                            🌲 奇幻森林島
+                        </button>
+                        <button onclick="flyToIsland('space')" id="cam-space" class="cam-btn bg-white/90 hover:bg-indigo-50 text-indigo-800 px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition border border-indigo-200">
+                            🚀 科學太空站
+                        </button>
+                        <button onclick="flyToIsland('history')" id="cam-history" class="cam-btn bg-white/90 hover:bg-amber-50 text-amber-800 px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition border border-amber-200">
+                            🏯 歷史時光機 (安平古堡)
+                        </button>
+                        <button onclick="flyToIsland('picturebook')" id="cam-picturebook" class="cam-btn bg-white/90 hover:bg-rose-50 text-rose-800 px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition border border-rose-200">
+                            🍄 繪本魔法屋
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 選中島嶼時彈出的「島嶼燈塔任務快速面板」 -->
+                <div id="selected-island-drawer" class="hidden absolute top-16 right-4 w-80 max-w-[calc(100%-2rem)] glass-hud rounded-3xl p-4 shadow-2xl border-2 border-white z-20">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 id="drawer-island-name" class="font-black text-base text-slate-800">奇幻森林島</h3>
+                        <button onclick="closeIslandDrawer()" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                            <i class="ph-bold ph-x text-xs"></i>
+                        </button>
+                    </div>
+                    <p id="drawer-island-sub" class="text-xs text-slate-500 mb-3">點擊下方燈塔書籍開始閱讀挑戰：</p>
+                    <div id="drawer-books-list" class="space-y-2"></div>
+                </div>
             </div>
 
-            <!-- 四大主題島嶼群 -->
-            <div id="islands-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- 由 JavaScript 動態渲染四大主題島嶼 -->
+            <!-- 下方輔助：四大島嶼任務總覽卡片（方便手機或快速點選） -->
+            <div class="flex items-center justify-between pt-2">
+                <h2 class="text-lg sm:text-xl font-black text-sky-950 flex items-center gap-2">
+                    <i class="ph-fill ph-lighthouse text-amber-500 text-2xl"></i> 四大島嶼知識燈塔清單
+                </h2>
+                <span class="text-xs font-bold text-slate-500">點選任務也會同步移動 3D 鏡頭喔！</span>
+            </div>
+            <div id="islands-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- 由 JavaScript 動態渲染四大主題島嶼與燈塔狀態 -->
             </div>
         </section>
 
-        <!-- ==================== 2. 書香圖書館 ==================== -->
+        <!-- ==================== 2. 3D 分級書香圖書館 ==================== -->
         <section id="view-library" class="hidden space-y-6">
-            <div class="bg-white rounded-3xl p-6 shadow-sm border-2 border-sky-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="glass-hud rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-2xl font-black text-slate-800 flex items-center gap-2">
-                        <i class="ph-fill ph-book-open-text text-emerald-500 text-3xl"></i> 書香圖書館
+                        <i class="ph-fill ph-book-open-text text-emerald-500 text-3xl"></i> 3D 分級書香圖書館
                     </h2>
-                    <p class="text-slate-500 text-sm mt-1">挑選適合你年級的推薦好書，點選「開始挑戰」直接進入閱讀闖關！</p>
+                    <p class="text-slate-500 text-sm mt-1">將滑鼠移到書本上可欣賞 3D 立體書封光澤！挑選適合你年級的好書立即闖關。</p>
                 </div>
                 
                 <!-- 年級篩選器 -->
                 <div class="flex flex-wrap gap-2" id="grade-filters">
-                    <button onclick="filterBooks('all')" class="grade-btn active px-4 py-2 rounded-xl text-sm font-bold bg-emerald-500 text-white shadow-sm">全部書單</button>
-                    <button onclick="filterBooks('低年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50">🌱 低年級</button>
-                    <button onclick="filterBooks('中年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50">🌿 中年級</button>
-                    <button onclick="filterBooks('高年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50">🌳 高年級</button>
+                    <button onclick="filterBooks('all')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-emerald-500 text-white shadow-sm">全部書單</button>
+                    <button onclick="filterBooks('低年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-white text-slate-600 hover:bg-emerald-50">🌱 低年級</button>
+                    <button onclick="filterBooks('中年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-white text-slate-600 hover:bg-emerald-50">🌿 中年級</button>
+                    <button onclick="filterBooks('高年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-white text-slate-600 hover:bg-emerald-50">🌳 高年級</button>
                 </div>
             </div>
 
-            <!-- 書籍列表網格 -->
-            <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- 由 JS 動態渲染 -->
+            <!-- CSS 3D 書籍列表網格 -->
+            <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 由 JS 動態渲染 CSS 3D 立體書封卡片 -->
             </div>
         </section>
 
         <!-- ==================== 3. 獎勵兌換所 ==================== -->
         <section id="view-store" class="hidden space-y-6">
-            <div class="bg-gradient-to-r from-amber-400 to-orange-400 rounded-3xl p-6 text-amber-950 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 rounded-3xl p-6 text-amber-950 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-2xl sm:text-3xl font-black flex items-center gap-2">
                         <i class="ph-fill ph-gift text-3xl"></i> 布可獎勵兌換所
                     </h2>
-                    <p class="text-amber-900 font-medium text-sm mt-1">用努力閱讀賺取的「布可能量」，兌換酷炫頭像框、探險夥伴與實體獎勵兌換券吧！</p>
+                    <p class="text-amber-950/90 font-bold text-sm mt-1">用閱讀賺取的「布可能量」兌換黃金頭像框、<strong>會在 3D 天空飛行的噴火龍夥伴</strong>與實體獎勵券！</p>
                 </div>
-                <div class="bg-white/90 backdrop-blur px-5 py-3 rounded-2xl shadow-sm flex items-center gap-3 shrink-0">
+                <div class="bg-white/95 backdrop-blur px-5 py-3 rounded-2xl shadow-sm flex items-center gap-3 shrink-0">
                     <i class="ph-fill ph-lightning text-amber-500 text-3xl"></i>
                     <div>
                         <div class="text-xs font-bold text-slate-500">目前可用能量</div>
@@ -253,109 +387,104 @@
                 </div>
             </div>
 
-            <!-- 獎勵商品分類網格 -->
             <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- 由 JS 動態渲染 -->
             </div>
         </section>
 
-        <!-- ==================== 4. 閱讀護照與榮譽徽章 ==================== -->
+        <!-- ==================== 4. 閱讀護照與 3D 榮譽徽章牆 ==================== -->
         <section id="view-passport" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
-                <!-- 左側：探險家個人檔案與角色裝扮 -->
-                <div class="bg-white rounded-3xl p-6 border-2 border-sky-100 shadow-sm space-y-5">
+                <!-- 左側：探險家個人檔案與裝扮設定 -->
+                <div class="glass-hud rounded-3xl p-6 space-y-5">
                     <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
                         <i class="ph-fill ph-user-circle text-sky-500 text-2xl"></i> 探險家檔案
                     </h3>
                     
-                    <div class="flex flex-col items-center text-center p-4 bg-sky-50 rounded-2xl border border-sky-100">
+                    <div class="flex flex-col items-center text-center p-5 bg-sky-50/80 rounded-2xl border border-sky-100">
                         <div id="passport-avatar-box" class="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center text-5xl frame-default mb-3 shadow-md">
                             <span id="passport-avatar">🦊</span>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <input type="text" id="student-name-input" value="小探險家" maxlength="10" onchange="updateStudentName(this.value)" class="text-center font-black text-lg text-slate-800 bg-white border border-sky-200 rounded-xl px-3 py-1 w-40 focus:outline-none focus:ring-2 focus:ring-sky-400" title="點擊修改暱稱">
-                        </div>
-                        <span id="passport-rank" class="mt-2 text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Lv.1 見習水手</span>
+                        <input type="text" id="student-name-input" value="小探險家" maxlength="10" onchange="updateStudentName(this.value)" class="text-center font-black text-lg text-slate-800 bg-white border border-sky-200 rounded-xl px-3 py-1 w-44 focus:outline-none focus:ring-2 focus:ring-sky-400" title="點擊修改暱稱">
+                        <span id="passport-rank" class="mt-2 text-xs font-black bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Lv.1 見習小水手</span>
                     </div>
 
-                    <!-- 選擇探險夥伴頭像 -->
                     <div>
                         <label class="block text-xs font-bold text-slate-500 mb-2">更換探險夥伴頭像：</label>
-                        <div class="grid grid-cols-5 gap-2" id="avatar-selector">
-                            <!-- JS 渲染可用頭像 -->
-                        </div>
+                        <div class="grid grid-cols-5 gap-2" id="avatar-selector"></div>
                     </div>
 
-                    <!-- 選擇頭像光環外框 -->
                     <div>
                         <label class="block text-xs font-bold text-slate-500 mb-2">裝備頭像外框（可於兌換所解鎖）：</label>
-                        <div class="grid grid-cols-2 gap-2" id="frame-selector">
-                            <!-- JS 渲染可用外框 -->
-                        </div>
+                        <div class="grid grid-cols-2 gap-2" id="frame-selector"></div>
                     </div>
 
-                    <!-- 數據統計 -->
-                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
-                        <div class="bg-slate-50 p-2.5 rounded-xl">
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 text-center">
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-100">
                             <div id="stat-books" class="text-xl font-black text-sky-600 font-display">0</div>
-                            <div class="text-[11px] font-bold text-slate-500">完成挑戰</div>
+                            <div class="text-[11px] font-bold text-slate-500">點亮燈塔</div>
                         </div>
-                        <div class="bg-slate-50 p-2.5 rounded-xl">
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-100">
                             <div id="stat-badges" class="text-xl font-black text-amber-500 font-display">0</div>
-                            <div class="text-[11px] font-bold text-slate-500">獲得徽章</div>
+                            <div class="text-[11px] font-bold text-slate-500">榮譽徽章</div>
                         </div>
-                        <div class="bg-slate-50 p-2.5 rounded-xl">
+                        <div class="bg-white p-2.5 rounded-xl border border-slate-100">
                             <div id="stat-logs" class="text-xl font-black text-emerald-500 font-display">0</div>
-                            <div class="text-[11px] font-bold text-slate-500">閱讀心得</div>
+                            <div class="text-[11px] font-bold text-slate-500">心得日誌</div>
                         </div>
                     </div>
 
-                    <!-- 展示重置按鈕 -->
-                    <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
-                        <span class="text-xs text-slate-400">系統自動儲存進度</span>
+                    <div class="pt-4 border-t border-slate-200/60 flex justify-between items-center">
+                        <span class="text-xs text-slate-400">LocalStorage 自動儲存</span>
                         <button onclick="confirmResetDemo()" class="text-xs font-bold text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition">
-                            <i class="ph-bold ph-arrow-counter-clockwise"></i> 重置展示資料
+                            <i class="ph-bold ph-arrow-counter-clockwise"></i> 重置測試進度
                         </button>
                     </div>
                 </div>
 
-                <!-- 右側：榮譽徽章牆、我的兌換券與閱讀心得本 -->
+                <!-- 右側：3D 立體榮譽徽章牆、兌換券與閱讀心得日誌 -->
                 <div class="lg:col-span-2 space-y-6">
                     
-                    <!-- 榮譽徽章牆 -->
-                    <div class="bg-white rounded-3xl p-6 border-2 border-sky-100 shadow-sm">
+                    <!-- 3D 榮譽徽章牆 -->
+                    <div class="glass-hud rounded-3xl p-6">
                         <h3 class="text-xl font-black text-slate-800 flex items-center gap-2 mb-4">
-                            <i class="ph-fill ph-medal text-amber-500 text-2xl"></i> 榮譽探險徽章牆
+                            <i class="ph-fill ph-medal text-amber-500 text-2xl"></i> 3D 榮譽探險徽章牆
                         </h3>
-                        <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                            <!-- JS 渲染徽章 -->
-                        </div>
+                        <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4" style="perspective: 900px;"></div>
                     </div>
 
-                    <!-- 我的背包 / 兌換獎勵券 -->
-                    <div class="bg-white rounded-3xl p-6 border-2 border-sky-100 shadow-sm">
+                    <!-- 我的獎勵兌換券 -->
+                    <div class="glass-hud rounded-3xl p-6">
                         <h3 class="text-xl font-black text-slate-800 flex items-center gap-2 mb-4">
-                            <i class="ph-fill ph-ticket text-purple-500 text-2xl"></i> 我的獎勵兌換券
+                            <i class="ph-fill ph-ticket text-purple-500 text-2xl"></i> 我的獎勵兌換券背包
                         </h3>
-                        <div id="my-coupons-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <!-- JS 渲染已兌換的券 -->
-                        </div>
+                        <div id="my-coupons-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     </div>
 
-                    <!-- 我的閱讀心得日誌 -->
-                    <div class="bg-white rounded-3xl p-6 border-2 border-sky-100 shadow-sm">
-                        <div class="flex items-center justify-between mb-4">
+                    <!-- 內建閱讀心得日誌輸入與紀錄區 -->
+                    <div class="glass-hud rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
                             <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                                <i class="ph-fill ph-notebook text-emerald-500 text-2xl"></i> 我的閱讀心得本
+                                <i class="ph-fill ph-notebook text-emerald-500 text-2xl"></i> 閱讀心得日誌
                             </h3>
-                            <button onclick="openReflectionModal()" class="text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl transition">
-                                + 新增閱讀心得
-                            </button>
+                            <span class="text-xs font-black text-amber-600 bg-amber-100 px-3 py-1 rounded-full">每篇獎勵 +30 ⚡</span>
                         </div>
-                        <div id="reflection-logs-list" class="space-y-3">
-                            <!-- JS 渲染心得紀錄 -->
-                        </div>
+
+                        <!-- 直接內建快速輸入表單 -->
+                        <form onsubmit="submitInlineReflection(event)" class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <input type="text" id="inline-ref-title" required placeholder="輸入讀完的書名..." class="sm:col-span-1 px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-bold focus:outline-none focus:border-emerald-500">
+                                <input type="text" id="inline-ref-content" required minlength="10" placeholder="寫下至少 10 個字的讀後心得或最喜歡的情節..." class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                                    <i class="ph-fill ph-paper-plane-tilt"></i> 儲存心得並領取 +30 能量
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="reflection-logs-list" class="space-y-3 pt-1"></div>
                     </div>
 
                 </div>
@@ -365,9 +494,8 @@
     </main>
 
     <!-- ==================== 互動測驗視窗 (Quiz Modal) ==================== -->
-    <div id="quiz-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-300 relative my-auto">
-            <!-- 關閉按鈕 -->
             <button onclick="closeQuizModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
                 <i class="ph-bold ph-x text-xl"></i>
             </button>
@@ -375,8 +503,8 @@
             <!-- 階段 1: 書籍導讀簡介 -->
             <div id="quiz-step-intro" class="space-y-5">
                 <div class="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
-                    <div id="modal-book-cover" class="w-32 h-44 shrink-0 book-cover flex flex-col items-center justify-center p-3 text-center text-white font-black shadow-lg">
-                        <!-- 動態書籍封面 -->
+                    <div class="book-3d-scene shrink-0">
+                        <div id="modal-book-cover" class="w-32 h-44 book-3d-card book-cover-3d flex flex-col items-center justify-center p-3 text-center text-white font-black"></div>
                     </div>
                     <div class="space-y-2 text-center sm:text-left">
                         <div class="flex flex-wrap justify-center sm:justify-start gap-2">
@@ -386,23 +514,21 @@
                         </div>
                         <h3 id="modal-book-title" class="text-2xl font-black text-slate-800">書名</h3>
                         <p id="modal-book-author" class="text-sm font-bold text-slate-500">作者</p>
-                        <p id="modal-book-summary" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-                            書籍簡介內容...
-                        </p>
+                        <p id="modal-book-summary" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-slate-100"></p>
                     </div>
                 </div>
 
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
-                    <i class="ph-fill ph-lightbulb text-amber-500 text-2xl shrink-0"></i>
+                    <i class="ph-fill ph-lighthouse text-amber-500 text-2xl shrink-0"></i>
                     <p class="text-xs sm:text-sm text-amber-900 font-medium">
-                        <strong>挑戰規則：</strong>共有 3 道閱讀理解題目，全部答對（或答對 2 題以上）即可點亮知識燈塔並領取布可能量！
+                        <strong>3D 燈塔試煉規則：</strong>共有 3 道閱讀理解關卡，答對 2 題以上即可在 3D 島嶼上<strong>點亮這座黃金旋轉光束燈塔</strong>並獲得布可能量！
                     </p>
                 </div>
 
                 <div class="flex justify-end gap-3 pt-2">
                     <button onclick="closeQuizModal()" class="px-5 py-3 rounded-2xl font-bold text-slate-500 hover:bg-slate-100">稍後再讀</button>
                     <button onclick="startQuizQuestions()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-6 py-3 rounded-2xl flex items-center gap-2">
-                        <i class="ph-fill ph-play-circle text-xl"></i> 準備好了，開始闖關！
+                        <i class="ph-fill ph-play-circle text-xl"></i> 開始三關卡試煉！
                     </button>
                 </div>
             </div>
@@ -410,7 +536,7 @@
             <!-- 階段 2: 進行三題測驗 -->
             <div id="quiz-step-questions" class="hidden space-y-6">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <span class="text-sm font-black text-sky-600" id="quiz-progress-label">第 1 / 3 題</span>
+                    <span class="text-sm font-black text-sky-600" id="quiz-progress-label">第 1 / 3 關</span>
                     <div class="flex gap-1.5" id="quiz-dots">
                         <span class="w-3 h-3 rounded-full bg-sky-500"></span>
                         <span class="w-3 h-3 rounded-full bg-slate-200"></span>
@@ -418,147 +544,143 @@
                     </div>
                 </div>
 
-                <h4 id="quiz-question-text" class="text-lg sm:text-xl font-black text-slate-800 leading-snug">
-                    題目文字？
-                </h4>
-
-                <div id="quiz-options-container" class="space-y-3">
-                    <!-- 選項按鈕由 JS 生成 -->
-                </div>
-
+                <h4 id="quiz-question-text" class="text-lg sm:text-xl font-black text-slate-800 leading-snug"></h4>
+                <div id="quiz-options-container" class="space-y-3"></div>
                 <div id="quiz-feedback-box" class="hidden p-4 rounded-2xl text-sm font-bold"></div>
 
                 <div class="flex justify-end pt-2">
                     <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-6 py-3 rounded-2xl">
-                        下一題 <i class="ph-bold ph-arrow-right"></i>
+                        下一關 <i class="ph-bold ph-arrow-right"></i>
                     </button>
                 </div>
             </div>
 
             <!-- 階段 3: 測驗結果結算 -->
             <div id="quiz-step-result" class="hidden text-center space-y-5 py-4">
-                <div id="result-icon" class="w-24 h-24 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-5xl animate-bounce">
-                    🏆
-                </div>
+                <div id="result-icon" class="w-24 h-24 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-5xl animate-bounce">🏆</div>
                 <div>
                     <h3 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">挑戰成功！</h3>
-                    <p id="result-desc" class="text-slate-600 mt-1">你答對了 3 / 3 題，成功點亮知識燈塔！</p>
+                    <p id="result-desc" class="text-slate-600 mt-1"></p>
                 </div>
                 <div id="result-reward-box" class="inline-flex items-center gap-3 bg-amber-100 border-2 border-amber-300 px-6 py-3 rounded-2xl">
                     <i class="ph-fill ph-lightning text-amber-500 text-2xl"></i>
                     <span id="result-points-earned" class="text-xl font-black text-amber-700">+50 布可能量</span>
                 </div>
                 <div class="pt-3">
-                    <button onclick="closeQuizModal()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-8 py-3 rounded-2xl">
-                        返回探險島
+                    <button onclick="closeQuizModalAndFocus()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-8 py-3 rounded-2xl">
+                        返回 3D 島嶼欣賞燈塔光束 ✨
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ==================== 撰寫閱讀心得 Modal ==================== -->
+    <!-- ==================== 撰寫閱讀心得彈窗 Modal ==================== -->
     <div id="reflection-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-300 relative">
             <button onclick="closeReflectionModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
                 <i class="ph-bold ph-x text-lg"></i>
             </button>
-
             <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2 mb-1">
-                <i class="ph-fill ph-pencil-simple-line text-emerald-500"></i> 記錄我的閱讀心得
+                <i class="ph-fill ph-pencil-simple-line text-emerald-500"></i> 閱讀心得日誌
             </h3>
-            <p class="text-xs text-slate-500 mb-4">分享你最近讀完的一本書，每篇有效心得可獲得 <strong class="text-amber-600">+30 布可能量</strong>！</p>
+            <p class="text-xs text-slate-500 mb-4">記錄你讀完的一本好書，每篇心得可獲得 <strong class="text-amber-600">+30 布可能量</strong>！</p>
 
-            <form onsubmit="submitReflection(event)" class="space-y-4">
+            <form onsubmit="submitModalReflection(event)" class="space-y-4">
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-1">書名</label>
-                    <input type="text" id="ref-book-title" required placeholder="例如：小王子、神奇樹屋..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-sm font-medium">
+                    <input type="text" id="ref-book-title" required placeholder="例如：安平古堡的紅磚秘密、小王子..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-sm font-medium">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1">最喜歡的角色或情節</label>
-                    <textarea id="ref-content" rows="4" required minlength="10" placeholder="寫下至少 10 個字的心得感想吧！你從這本書學到了什麼呢？" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-sm"></textarea>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">我的讀後感（至少 10 個字）</label>
+                    <textarea id="ref-content" rows="4" required minlength="10" placeholder="這本書最吸引你的地方是什麼？你學到了什麼新知識呢？" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-sm"></textarea>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeReflectionModal()" class="px-4 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 text-sm">取消</button>
                     <button type="submit" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-6 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
-                        <i class="ph-fill ph-paper-plane-tilt"></i> 送出並領取能量
+                        <i class="ph-fill ph-paper-plane-tilt"></i> 儲存並領取能量
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ==================== 自訂提示訊息框 (取代 alert/confirm) ==================== -->
+    <!-- 自訂 Toast 與確認視窗 (完全不使用 alert/confirm) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- 自訂確認對話框 Modal -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-amber-300 text-center space-y-4">
             <div id="confirm-icon" class="text-4xl">🎁</div>
             <h4 id="confirm-title" class="text-xl font-black text-slate-800">確認兌換？</h4>
-            <p id="confirm-message" class="text-sm text-slate-600">確定要花費能量兌換這個獎勵嗎？</p>
+            <p id="confirm-message" class="text-sm text-slate-600"></p>
             <div class="flex justify-center gap-3 pt-2">
-                <button onclick="closeConfirmModal()" class="px-5 py-2.5 rounded-xl font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 text-sm">先不要</button>
+                <button onclick="closeConfirmModal()" class="px-5 py-2.5 rounded-xl font-bold text-slate-500 bg-slate-100 hover:bg-slate-200 text-sm">取消</button>
                 <button id="confirm-yes-btn" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-5 py-2.5 rounded-xl text-sm">確定！</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== JavaScript 應用程式邏輯 ==================== -->
+    <!-- ==================== JavaScript 遊戲資料與 3D WebGL 引擎 ==================== -->
     <script>
-        // --- 1. 遊戲資料庫 (四大主題島嶼、書單、測驗題庫、獎勵與徽章) ---
+        // =========================================================================
+        // 1. 平台核心資料庫 (四大 3D 島嶼座標、分級書單、三關卡題庫、獎勵與徽章)
+        // =========================================================================
         const ISLANDS = [
             {
                 id: 'forest',
                 name: '奇幻森林島',
-                subtitle: '勇氣、友誼與魔法冒險故事',
-                themeColor: 'emerald',
+                subtitle: '魔法巨木、蘑菇與友誼冒險故事',
                 bgGradient: 'from-emerald-500 to-teal-600',
-                lightBg: 'bg-emerald-50',
+                lightBg: 'bg-emerald-50/80',
                 borderColor: 'border-emerald-200',
                 icon: 'ph-tree',
-                badgeId: 'badge_forest'
+                badgeId: 'badge_forest',
+                pos: { x: -16, y: 0, z: -12 },
+                camOffset: { x: -24, y: 15, z: 4 }
             },
             {
                 id: 'space',
                 name: '科學太空站',
-                subtitle: '探索宇宙奧秘與自然科學知識',
-                themeColor: 'indigo',
+                subtitle: '科幻圓頂基地、火箭與宇宙自然科普',
                 bgGradient: 'from-indigo-500 to-blue-600',
-                lightBg: 'bg-indigo-50',
+                lightBg: 'bg-indigo-50/80',
                 borderColor: 'border-indigo-200',
                 icon: 'ph-rocket-launch',
-                badgeId: 'badge_space'
+                badgeId: 'badge_space',
+                pos: { x: 16, y: 0, z: -12 },
+                camOffset: { x: 25, y: 15, z: 4 }
             },
             {
                 id: 'history',
                 name: '歷史時光機',
-                subtitle: '穿梭古今中外與台南在地文化',
-                themeColor: 'amber',
+                subtitle: '台南安平古堡紅磚城牆與時光齒輪',
                 bgGradient: 'from-amber-500 to-orange-600',
-                lightBg: 'bg-amber-50',
+                lightBg: 'bg-amber-50/80',
                 borderColor: 'border-amber-200',
                 icon: 'ph-hourglass-high',
-                badgeId: 'badge_history'
+                badgeId: 'badge_history',
+                pos: { x: -16, y: 0, z: 13 },
+                camOffset: { x: -24, y: 15, z: 29 }
             },
             {
                 id: 'picturebook',
                 name: '繪本魔法屋',
-                subtitle: '溫暖心靈的色彩與想像力樂園',
-                themeColor: 'rose',
+                subtitle: '童話尖頂小屋、繽紛色彩與想像力樂園',
                 bgGradient: 'from-rose-400 to-pink-600',
-                lightBg: 'bg-rose-50',
+                lightBg: 'bg-rose-50/80',
                 borderColor: 'border-rose-200',
                 icon: 'ph-sparkle',
-                badgeId: 'badge_picturebook'
+                badgeId: 'badge_picturebook',
+                pos: { x: 16, y: 0, z: 13 },
+                camOffset: { x: 25, y: 15, z: 29 }
             }
         ];
 
         const BOOKS = [
-            // 奇幻森林島
             {
                 id: 'book_1',
                 islandId: 'forest',
+                lighthouseOffset: { x: -3.2, z: 2.8 },
                 title: '森林裡的小狐狸郵差',
                 author: '林小風 著',
                 grade: '低年級',
@@ -575,6 +697,7 @@
             {
                 id: 'book_2',
                 islandId: 'forest',
+                lighthouseOffset: { x: 3.4, z: 2.5 },
                 title: '樹洞裡的時鐘王國',
                 author: '陳星宇 著',
                 grade: '中年級',
@@ -588,10 +711,10 @@
                     { q: '兄妹倆需要找到幾把鑰匙才能修復大時鐘？', options: ['一把', '兩把', '三把'], answer: 2 }
                 ]
             },
-            // 科學太空站
             {
                 id: 'book_3',
                 islandId: 'space',
+                lighthouseOffset: { x: -3.4, z: 2.8 },
                 title: '火星上的小小植物園',
                 author: '張天文 著',
                 grade: '高年級',
@@ -608,6 +731,7 @@
             {
                 id: 'book_4',
                 islandId: 'space',
+                lighthouseOffset: { x: 3.3, z: 2.6 },
                 title: '為什麼天空會下雨？小水滴的旅行',
                 author: '王自然 著',
                 grade: '低年級',
@@ -621,10 +745,10 @@
                     { q: '這個故事介紹了哪一種自然現象？', options: ['地震形成', '水的循環', '火山爆發'], answer: 1 }
                 ]
             },
-            // 歷史時光機
             {
                 id: 'book_5',
                 islandId: 'history',
+                lighthouseOffset: { x: -3.5, z: 3.0 },
                 title: '安平古堡的紅磚秘密',
                 author: '台南文史工作坊 著',
                 grade: '中年級',
@@ -641,6 +765,7 @@
             {
                 id: 'book_6',
                 islandId: 'history',
+                lighthouseOffset: { x: 3.5, z: 2.8 },
                 title: '大發明家的失敗筆記本',
                 author: '李歷史 著',
                 grade: '高年級',
@@ -654,10 +779,10 @@
                     { q: '面對實驗失敗時，書中的發明家通常會怎麼做？', options: ['立刻放棄換別的事', '記錄原因並調整方法繼續嘗試', '把筆記本撕掉'], answer: 1 }
                 ]
             },
-            // 繪本魔法屋
             {
                 id: 'book_7',
                 islandId: 'picturebook',
+                lighthouseOffset: { x: -3.3, z: 2.8 },
                 title: '愛生氣的噴火龍小雷',
                 author: '蘇朵拉 繪著',
                 grade: '低年級',
@@ -674,6 +799,7 @@
             {
                 id: 'book_8',
                 islandId: 'picturebook',
+                lighthouseOffset: { x: 3.3, z: 2.8 },
                 title: '雲朵麵包店的午夜派對',
                 author: '周甜甜 繪著',
                 grade: '中年級',
@@ -690,23 +816,33 @@
         ];
 
         const BADGES = [
-            { id: 'badge_first', name: '閱讀啟航者', desc: '完成第 1 本好書挑戰', icon: '⛵', conditionText: '完成 1 本書' },
-            { id: 'badge_forest', name: '森林守護神', desc: '點亮奇幻森林島所有燈塔', icon: '🌲', conditionText: '完成森林島全部任務' },
-            { id: 'badge_space', name: '星際領航員', desc: '點亮科學太空站所有燈塔', icon: '🛸', conditionText: '完成太空站全部任務' },
-            { id: 'badge_history', name: '時光博學者', desc: '點亮歷史時光機所有燈塔', icon: '🏛️', conditionText: '完成時光機全部任務' },
-            { id: 'badge_picturebook', name: '魔法繪本家', desc: '點亮繪本魔法屋所有燈塔', icon: '🎨', conditionText: '完成魔法屋全部任務' },
-            { id: 'badge_writer', name: '小小文學家', desc: '撰寫至少 1 篇閱讀心得', icon: '✍️', conditionText: '寫 1 篇心得' },
+            { id: 'badge_first', name: '閱讀啟航者', desc: '點亮第 1 座 3D 知識燈塔', icon: '⛵', conditionText: '完成 1 本書' },
+            { id: 'badge_forest', name: '森林守護神', desc: '點亮奇幻森林島所有燈塔', icon: '🌲', conditionText: '完成森林島任務' },
+            { id: 'badge_space', name: '星際領航員', desc: '點亮科學太空站所有燈塔', icon: '🛸', conditionText: '完成太空站任務' },
+            { id: 'badge_history', name: '安平時光學者', desc: '點亮歷史時光機所有燈塔', icon: '🏯', conditionText: '完成時光機任務' },
+            { id: 'badge_picturebook', name: '魔法繪本家', desc: '點亮繪本魔法屋所有燈塔', icon: '🎨', conditionText: '完成魔法屋任務' },
+            { id: 'badge_writer', name: '小小文學家', desc: '撰寫至少 1 篇閱讀心得日誌', icon: '✍️', conditionText: '寫 1 篇心得' },
             { id: 'badge_collector', name: '能量大富翁', desc: '累積獲得超過 200 點能量', icon: '⚡', conditionText: '累積 200 能量' },
-            { id: 'badge_master', name: '布可閱讀博士', desc: '完成全島所有 8 本好書挑戰', icon: '🎓', conditionText: '全島制霸 (8/8)' }
+            { id: 'badge_master', name: '布可大博士', desc: '全島 8 座 3D 知識燈塔全數點亮', icon: '🎓', conditionText: '全島制霸 (8/8)' }
         ];
 
         const STORE_ITEMS = [
+            {
+                id: 'avatar_dragon',
+                type: 'avatar',
+                avatarEmoji: '🐲',
+                name: '3D 噴火龍夥伴：小雷',
+                desc: '超人氣！兌換後不僅解鎖頭像，還會有一隻 3D 噴火龍在探險島天空盤旋陪伴你！',
+                cost: 60,
+                icon: '🐲',
+                badgeColor: 'bg-rose-100 text-rose-700'
+            },
             {
                 id: 'frame_royal',
                 type: 'frame',
                 frameClass: 'frame-royal',
                 name: '黃金榮耀頭像框',
-                desc: '散發金色光芒的皇家探險家專屬邊框！',
+                desc: '散發耀眼金色光芒的皇家探險家專屬光環邊框！',
                 cost: 80,
                 icon: '👑',
                 badgeColor: 'bg-amber-100 text-amber-700'
@@ -716,68 +852,61 @@
                 type: 'frame',
                 frameClass: 'frame-galaxy',
                 name: '星雲幻紫頭像框',
-                desc: '充滿宇宙神祕氣息的紫色星光邊框！',
+                desc: '充滿宇宙神祕氣息的星際幻紫光環邊框！',
                 cost: 100,
                 icon: '🌌',
                 badgeColor: 'bg-purple-100 text-purple-700'
             },
             {
-                id: 'avatar_dragon',
-                type: 'avatar',
-                avatarEmoji: '🐲',
-                name: '解鎖夥伴：噴火龍小雷',
-                desc: '可愛又勇敢的小火龍加入你的探險隊！',
-                cost: 60,
-                icon: '🐲',
-                badgeColor: 'bg-rose-100 text-rose-700'
-            },
-            {
-                id: 'coupon_homework',
-                type: 'coupon',
-                name: '免寫一次小作業券',
-                desc: '憑券可向老師兌換免寫一次生字或小作業！（老師認證有效）',
-                cost: 150,
-                icon: '🎫',
-                badgeColor: 'bg-emerald-100 text-emerald-700'
-            },
-            {
                 id: 'coupon_bookmark',
                 type: 'coupon',
-                name: '布可星球限量書籤',
-                desc: '可至學校圖書館櫃檯兌換實體閃亮亮書籤一枚！',
+                name: '實體書籤兌換券',
+                desc: '可至學校圖書館或班級老師處兌換「布可探險島限量造型書籤」一枚！',
                 cost: 90,
                 icon: '🔖',
                 badgeColor: 'bg-sky-100 text-sky-700'
             },
             {
+                id: 'coupon_homework',
+                type: 'coupon',
+                name: '免寫小作業券',
+                desc: '憑此榮譽券可向老師申請免寫一次生字或指定小作業！',
+                cost: 150,
+                icon: '🎫',
+                badgeColor: 'bg-emerald-100 text-emerald-700'
+            },
+            {
                 id: 'coupon_cert',
                 type: 'coupon',
-                name: '閱讀小博士榮譽獎狀',
-                desc: '頒發電子與實體榮譽獎狀，表揚你的閱讀毅力！',
+                name: '布可大博士榮譽獎狀',
+                desc: '頒發專屬榮譽獎狀，認證你的超強閱讀實力！',
                 cost: 200,
                 icon: '📜',
                 badgeColor: 'bg-orange-100 text-orange-700'
             }
         ];
 
-        // --- 2. 狀態管理 (LocalStorage 持久化) ---
+        // =========================================================================
+        // 2. LocalStorage 狀態管理與等級系統
+        // =========================================================================
+        const STORAGE_KEY = 'book_adventure_island_v1';
         const DEFAULT_STATE = {
             name: '小探險家',
-            energy: 50, // 初始贈送 50 點讓學生體驗兌換或鼓勵
-            totalEarnedEnergy: 50,
+            energy: 60, // 初始贈送 60 點能量，方便立即體驗或兌換 3D 噴火龍
+            totalEarnedEnergy: 60,
             avatar: '🦊',
             unlockedAvatars: ['🦊', '🐰', '🐻', '🦉'],
             activeFrame: 'frame-default',
             unlockedFrames: ['frame-default'],
-            completedBooks: [], // 儲存已通過的 book.id
+            completedBooks: [],
             unlockedBadges: [],
-            redeemedCoupons: [], // { id, name, icon, date }
+            redeemedCoupons: [],
             reflections: [
                 {
                     id: 'demo_ref_1',
-                    bookTitle: '森林裡的小狐狸郵差',
-                    content: '我覺得小狐狸阿橘很勇敢，就算迷路了也堅持要把信送到收件人手上，我也要向他學習！',
-                    date: '2026/12/05'
+                    bookTitle: '安平古堡的紅磚秘密',
+                    content: '原來台南安平古堡四百年前叫做熱蘭遮城，而且以前的紅磚牆是用糯米汁跟牡蠣殼灰黏起來的，超酷！',
+                    date: '2026/12/08'
                 }
             ]
         };
@@ -786,117 +915,928 @@
 
         function loadState() {
             try {
-                const saved = localStorage.getItem('book_adventure_island_v1');
-                if (saved) {
-                    return { ...DEFAULT_STATE, ...JSON.parse(saved) };
-                }
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
             } catch (e) {
-                console.error('讀取儲存資料失敗:', e);
+                console.error('讀取進度失敗:', e);
             }
             return JSON.parse(JSON.stringify(DEFAULT_STATE));
         }
 
         function saveState() {
             try {
-                localStorage.setItem('book_adventure_island_v1', JSON.stringify(appState));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 checkBadges();
                 updateHeaderUI();
+                sync3DWorldWithState();
             } catch (e) {
-                console.error('儲存資料失敗:', e);
+                console.error('儲存進度失敗:', e);
             }
         }
 
-        // --- 3. 等級與稱號計算 ---
-        function getExplorerRank(completedCount) {
-            if (completedCount >= 8) return { lv: 5, title: '布可大博士', progress: 100 };
-            if (completedCount >= 6) return { lv: 4, title: '黃金領航員', progress: ((completedCount - 6) / 2) * 100 };
-            if (completedCount >= 4) return { lv: 3, title: '資深探險家', progress: ((completedCount - 4) / 2) * 100 };
-            if (completedCount >= 2) return { lv: 2, title: '勇敢水手長', progress: ((completedCount - 2) / 2) * 100 };
-            return { lv: 1, title: '見習小水手', progress: (completedCount / 2) * 100 || 15 };
+        function getExplorerRank(count) {
+            if (count >= 8) return { lv: 5, title: '布可大博士', progress: 100 };
+            if (count >= 6) return { lv: 4, title: '黃金領航員', progress: 75 + ((count - 6) / 2) * 25 };
+            if (count >= 4) return { lv: 3, title: '資深探險家', progress: 50 + ((count - 4) / 2) * 25 };
+            if (count >= 2) return { lv: 2, title: '勇敢水手長', progress: 25 + ((count - 2) / 2) * 25 };
+            return { lv: 1, title: '見習小水手', progress: 15 + count * 10 };
         }
 
-        // --- 4. 畫面渲染與更新 ---
+        // =========================================================================
+        // 3. Three.js 3D 探險世界引擎 (海洋、四大主題島、知識燈塔光束、小船與 3D 噴火龍)
+        // =========================================================================
+        let scene, camera, renderer, controls;
+        let oceanMesh, boatGroup, dragonGroup;
+        let cloudsList = [];
+        let rotatingParts = []; // 齒輪、行星環、風車等旋轉物件
+        let lighthouseObjects = {}; // bookId -> { group, lampMat, beamMesh, pointLight, ringMesh }
+        let interactiveMeshes = []; // 供 Raycaster 偵測點擊
+        let celebrationBursts = []; // 過關時的 3D 慶祝粒子
+        let cameraFlight = null; // 鏡頭平滑飛行目標 { targetPos, targetLookAt }
+        let raycaster, mouse;
+
+        function init3DWorld() {
+            const container = document.getElementById('world-3d-wrapper');
+            const canvas = document.getElementById('three-canvas');
+            if (!container || !canvas || typeof THREE === 'undefined') return;
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xBAE6FD, 0.0085);
+
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 300);
+            camera.position.set(0, 34, 46);
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // OrbitControls 滑鼠旋轉與縮放
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2.15; // 防止穿入海平面以下
+            controls.minDistance = 12;
+            controls.maxDistance = 85;
+            controls.target.set(0, 1, 1);
+
+            // 溫暖陽光與環境光
+            const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0x38BDF8, 0.78);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xFFFBEB, 0.95);
+            dirLight.position.set(28, 45, 25);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.left = -40;
+            dirLight.shadow.camera.right = 40;
+            dirLight.shadow.camera.top = 40;
+            dirLight.shadow.camera.bottom = -40;
+            scene.add(dirLight);
+
+            // 建立蔚藍動態海洋
+            createOcean();
+            // 建立漂浮白雲與環繞星光粒子
+            createCloudsAndParticles();
+            // 建立航行探險小船
+            createSailingBoat();
+            // 建立四大 3D 主題島嶼與 8 座知識燈塔
+            buildAllIslandsAndLighthouses();
+            // 建立 3D 噴火龍夥伴（依兌換狀態顯示）
+            create3DDragonCompanion();
+
+            // 滑鼠點擊與懸停互動 (Raycaster)
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+            setup3DInteractions(canvas);
+
+            // 視窗尺寸自適應
+            window.addEventListener('resize', onWindowResize3D);
+
+            // 同步存檔燈塔點亮狀態
+            sync3DWorldWithState();
+
+            // 啟動動畫迴圈
+            animate3D();
+        }
+
+        function createOcean() {
+            const geo = new THREE.PlaneGeometry(220, 220, 48, 48);
+            geo.rotateX(-Math.PI / 2);
+            // 儲存初始頂點供波浪起伏計算
+            const posAttr = geo.attributes.position;
+            geo.userData.origY = [];
+            for (let i = 0; i < posAttr.count; i++) {
+                geo.userData.origY.push(posAttr.getY(i));
+            }
+
+            const mat = new THREE.MeshPhongMaterial({
+                color: 0x0284C7,
+                emissive: 0x0369A1,
+                emissiveIntensity: 0.15,
+                specular: 0xBAE6FD,
+                shininess: 70,
+                flatShading: true
+            });
+            oceanMesh = new THREE.Mesh(geo, mat);
+            oceanMesh.receiveShadow = true;
+            scene.add(oceanMesh);
+        }
+
+        function createCloudsAndParticles() {
+            // 童趣低多邊形漂浮雲朵
+            const cloudMat = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+            const cloudCoords = [
+                [-26, 16, -24], [22, 18, -26], [0, 19, -20],
+                [-28, 15, 18], [28, 17, 20], [-4, 17, 26]
+            ];
+            cloudCoords.forEach((c, idx) => {
+                const cg = new THREE.Group();
+                const s1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 1), cloudMat);
+                const s2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 1), cloudMat);
+                s2.position.set(1.8, -0.3, 0.3);
+                const s3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), cloudMat);
+                s3.position.set(-1.7, -0.4, -0.2);
+                cg.add(s1, s2, s3);
+                cg.position.set(c[0], c[1], c[2]);
+                cg.userData = { speed: 0.012 + (idx % 3) * 0.006, baseY: c[1], phase: idx };
+                scene.add(cg);
+                cloudsList.push(cg);
+            });
+
+            // 環繞海面上的魔法螢光粒子
+            const pCount = 140;
+            const pGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(pCount * 3);
+            for (let i = 0; i < pCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 75;
+                positions[i * 3 + 1] = 1.5 + Math.random() * 14;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 75;
+            }
+            pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const pMat = new THREE.PointsMaterial({ color: 0xFDE047, size: 0.45, transparent: true, opacity: 0.8 });
+            const particles = new THREE.Points(pGeo, pMat);
+            scene.add(particles);
+            rotatingParts.push({ mesh: particles, axis: 'y', speed: 0.0015 });
+        }
+
+        function createSailingBoat() {
+            boatGroup = new THREE.Group();
+            // 船身
+            const hull = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.6, 0.9, 1.1, 6),
+                new THREE.MeshLambertMaterial({ color: 0xD97706 })
+            );
+            hull.scale.set(1.5, 1, 0.85);
+            hull.position.y = 0.4;
+            boatGroup.add(hull);
+
+            // 船桅與白帆
+            const mast = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.08, 0.08, 3.2),
+                new THREE.MeshLambertMaterial({ color: 0x78350F })
+            );
+            mast.position.y = 2.0;
+            boatGroup.add(mast);
+
+            const sail = new THREE.Mesh(
+                new THREE.ConeGeometry(1.3, 2.4, 3),
+                new THREE.MeshLambertMaterial({ color: 0xFFFBEB })
+            );
+            sail.position.set(0.2, 2.2, 0);
+            sail.rotation.z = -0.1;
+            boatGroup.add(sail);
+
+            // 小紅旗
+            const flag = new THREE.Mesh(
+                new THREE.BoxGeometry(0.6, 0.3, 0.08),
+                new THREE.MeshLambertMaterial({ color: 0xF43F5E })
+            );
+            flag.position.set(0.3, 3.5, 0);
+            boatGroup.add(flag);
+
+            scene.add(boatGroup);
+        }
+
+        // 建立島嶼共用基座
+        function createIslandBase(topColor, rockColor) {
+            const group = new THREE.Group();
+            // 下層岩石倒圓錐
+            const rock = new THREE.Mesh(
+                new THREE.CylinderGeometry(7.2, 4.2, 3.2, 10),
+                new THREE.MeshLambertMaterial({ color: rockColor, flatShading: true })
+            );
+            rock.position.y = -0.6;
+            rock.castShadow = true;
+            rock.receiveShadow = true;
+            group.add(rock);
+
+            // 沙灘外圈
+            const sand = new THREE.Mesh(
+                new THREE.CylinderGeometry(7.6, 7.2, 0.6, 12),
+                new THREE.MeshLambertMaterial({ color: 0xFDE68A, flatShading: true })
+            );
+            sand.position.y = 0.8;
+            sand.receiveShadow = true;
+            group.add(sand);
+
+            // 上層主題草地/地面
+            const top = new THREE.Mesh(
+                new THREE.CylinderGeometry(6.9, 7.3, 0.8, 12),
+                new THREE.MeshLambertMaterial({ color: topColor, flatShading: true })
+            );
+            top.position.y = 1.3;
+            top.receiveShadow = true;
+            group.add(top);
+
+            return { group, topMesh: top };
+        }
+
+        function buildAllIslandsAndLighthouses() {
+            ISLANDS.forEach(island => {
+                let topColor = 0x34D399;
+                let rockColor = 0x94A3B8;
+                if (island.id === 'space') { topColor = 0x6366F1; rockColor = 0x334155; }
+                if (island.id === 'history') { topColor = 0xF59E0B; rockColor = 0x92400E; }
+                if (island.id === 'picturebook') { topColor = 0xFB7185; rockColor = 0x9D174D; }
+
+                const { group, topMesh } = createIslandBase(topColor, rockColor);
+                group.position.set(island.pos.x, island.pos.y, island.pos.z);
+
+                // 註冊島嶼點擊事件
+                topMesh.userData = { type: 'island', islandId: island.id, label: `🏝️ ${island.name}（點擊查看任務）` };
+                interactiveMeshes.push(topMesh);
+
+                // 依四大主題添加獨特 3D 建築地標
+                if (island.id === 'forest') buildForestDecor(group);
+                if (island.id === 'space') buildSpaceDecor(group);
+                if (island.id === 'history') buildHistoryAnpingFortDecor(group);
+                if (island.id === 'picturebook') buildPicturebookDecor(group);
+
+                // 在島嶼上建立對應書籍的 3D 知識燈塔
+                const islandBooks = BOOKS.filter(b => b.islandId === island.id);
+                islandBooks.forEach(book => {
+                    const lh = create3DLighthouse(book);
+                    lh.position.set(book.lighthouseOffset.x, 1.7, book.lighthouseOffset.z);
+                    group.add(lh);
+                });
+
+                scene.add(group);
+            });
+        }
+
+        // (1) 奇幻森林島：魔法巨木與紅白蘑菇
+        function buildForestDecor(group) {
+            // 中央魔法神木
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.7, 1.1, 3.2, 7),
+                new THREE.MeshLambertMaterial({ color: 0x78350F })
+            );
+            trunk.position.set(0, 3.1, -1.2);
+            trunk.castShadow = true;
+            group.add(trunk);
+
+            const leavesMat = new THREE.MeshLambertMaterial({ color: 0x10B981, flatShading: true });
+            [0, 1.5, 2.8].forEach((dy, idx) => {
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(2.8 - idx * 0.6, 2.4, 7), leavesMat);
+                cone.position.set(0, 4.6 + dy, -1.2);
+                cone.castShadow = true;
+                group.add(cone);
+            });
+
+            // 小松樹群與可愛紅蘑菇
+            [[-3.2, -2.5], [3.0, -2.2]].forEach(p => {
+                const st = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.2, 6), new THREE.MeshLambertMaterial({ color: 0x78350F }));
+                st.position.set(p[0], 2.2, p[1]);
+                const sc = new THREE.Mesh(new THREE.ConeGeometry(1.2, 2.4, 6), new THREE.MeshLambertMaterial({ color: 0x059669 }));
+                sc.position.set(p[0], 3.5, p[1]);
+                group.add(st, sc);
+            });
+
+            // 魔法蘑菇
+            [[-1.8, 0.5], [2.0, -0.2]].forEach(m => {
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.7, 8), new THREE.MeshLambertMaterial({ color: 0xFFFBEB }));
+                stem.position.set(m[0], 2.0, m[1]);
+                const cap = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xF43F5E }));
+                cap.position.set(m[0], 2.3, m[1]);
+                group.add(stem, cap);
+            });
+        }
+
+        // (2) 科學太空站：科幻圓頂基地、小火箭與環繞行星環
+        function buildSpaceDecor(group) {
+            // 科幻銀白圓頂基地
+            const dome = new THREE.Mesh(
+                new THREE.SphereGeometry(2.3, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+                new THREE.MeshPhongMaterial({ color: 0xE0F2FE, shininess: 90 })
+            );
+            dome.position.set(-0.8, 1.7, -1.2);
+            group.add(dome);
+
+            // 環繞太空基地的發光行星環
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(3.5, 0.14, 8, 36),
+                new THREE.MeshBasicMaterial({ color: 0x38BDF8 })
+            );
+            ring.position.set(-0.8, 3.2, -1.2);
+            ring.rotation.x = Math.PI / 2.6;
+            group.add(ring);
+            rotatingParts.push({ mesh: ring, axis: 'z', speed: 0.02 });
+
+            // 直立探險小火箭
+            const rocket = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 2.8, 12), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(0.56, 1.2, 12), new THREE.MeshLambertMaterial({ color: 0xEF4444 }));
+            nose.position.y = 2.0;
+            const win = new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38BDF8 }));
+            win.position.set(0, 0.4, 0.5);
+            rocket.add(body, nose, win);
+            rocket.position.set(2.4, 3.1, -1.6);
+            group.add(rocket);
+        }
+
+        // (3) 歷史時光機：台南安平古堡紅磚階梯城牆、白色瞭望塔與金色時光齒輪
+        function buildHistoryAnpingFortDecor(group) {
+            const brickMat = new THREE.MeshLambertMaterial({ color: 0xB91C1C }); // 安平古堡紅磚色
+            // 雙層紅磚古堡城台
+            const tier1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.2, 3.6), brickMat);
+            tier1.position.set(0, 2.3, -1.4);
+            tier1.castShadow = true;
+            const tier2 = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.1, 2.6), brickMat);
+            tier2.position.set(0, 3.4, -1.4);
+            tier2.castShadow = true;
+            group.add(tier1, tier2);
+
+            // 安平古堡經典白色瞭望高塔與橘紅塔頂
+            const whiteTower = new THREE.Mesh(
+                new THREE.BoxGeometry(1.3, 3.2, 1.3),
+                new THREE.MeshLambertMaterial({ color: 0xF8FAFC })
+            );
+            whiteTower.position.set(0, 5.4, -1.4);
+            whiteTower.castShadow = true;
+            const towerRoof = new THREE.Mesh(
+                new THREE.ConeGeometry(1.15, 1.0, 4),
+                new THREE.MeshLambertMaterial({ color: 0xEA580C })
+            );
+            towerRoof.position.set(0, 7.5, -1.4);
+            towerRoof.rotation.y = Math.PI / 4;
+            group.add(whiteTower, towerRoof);
+
+            // 旋轉的金色時光大齒輪
+            const gearGroup = new THREE.Group();
+            const gearRing = new THREE.Mesh(
+                new THREE.TorusGeometry(1.5, 0.25, 8, 16),
+                new THREE.MeshPhongMaterial({ color: 0xFBBF24, shininess: 80 })
+            );
+            gearGroup.add(gearRing);
+            for (let i = 0; i < 8; i++) {
+                const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.3), new THREE.MeshLambertMaterial({ color: 0xF59E0B }));
+                const angle = (i / 8) * Math.PI * 2;
+                tooth.position.set(Math.cos(angle) * 1.75, Math.sin(angle) * 1.75, 0);
+                tooth.rotation.z = angle;
+                gearGroup.add(tooth);
+            }
+            gearGroup.position.set(2.8, 4.5, -2.5);
+            group.add(gearGroup);
+            rotatingParts.push({ mesh: gearGroup, axis: 'z', speed: -0.015 });
+        }
+
+        // (4) 繪本魔法屋：童話尖頂魔法小屋與繽紛糖果樹
+        function buildPicturebookDecor(group) {
+            // 魔法圓柱小屋
+            const walls = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.7, 1.9, 2.4, 12),
+                new THREE.MeshLambertMaterial({ color: 0xFFFBEB })
+            );
+            walls.position.set(0, 2.9, -1.3);
+            walls.castShadow = true;
+
+            // 巫師紫紅尖頂屋頂
+            const roof = new THREE.Mesh(
+                new THREE.ConeGeometry(2.5, 2.8, 12),
+                new THREE.MeshLambertMaterial({ color: 0x8B5CF6, flatShading: true })
+            );
+            roof.position.set(0, 5.4, -1.3);
+            roof.rotation.z = 0.08;
+            roof.castShadow = true;
+
+            // 小木門
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(0.8, 1.2, 0.3),
+                new THREE.MeshLambertMaterial({ color: 0xF59E0B })
+            );
+            door.position.set(0, 2.3, 0.45);
+            group.add(walls, roof, door);
+
+            // 彩色氣球糖果樹
+            const colors = [0x38BDF8, 0xFBBF24, 0x34D399];
+            colors.forEach((col, idx) => {
+                const ball = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 12), new THREE.MeshLambertMaterial({ color: col }));
+                ball.position.set(-2.6 + idx * 2.6, 3.2 + (idx % 2) * 0.6, -2.8);
+                group.add(ball);
+            });
+        }
+
+        // 建立 3D「知識燈塔」與金色旋轉光束
+        function create3DLighthouse(book) {
+            const lhGroup = new THREE.Group();
+
+            // 燈塔基座與塔身
+            const towerMat = new THREE.MeshLambertMaterial({ color: 0xF8FAFC });
+            const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.72, 2.8, 10), towerMat);
+            tower.position.y = 1.4;
+            tower.castShadow = true;
+            lhGroup.add(tower);
+
+            // 紅色腰帶環
+            const stripe = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.55, 0.62, 0.55, 10),
+                new THREE.MeshLambertMaterial({ color: 0xEF4444 })
+            );
+            stripe.position.y = 1.4;
+            lhGroup.add(stripe);
+
+            // 燈室（未過關暗灰藍，過關後發亮金黃）
+            const lampMat = new THREE.MeshStandardMaterial({
+                color: 0x94A3B8,
+                emissive: 0x000000,
+                emissiveIntensity: 0,
+                roughness: 0.2
+            });
+            const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.65, 10), lampMat);
+            lamp.position.y = 3.05;
+            lhGroup.add(lamp);
+
+            // 燈塔尖頂
+            const cap = new THREE.Mesh(
+                new THREE.ConeGeometry(0.56, 0.7, 10),
+                new THREE.MeshLambertMaterial({ color: 0xDC2626 })
+            );
+            cap.position.y = 3.7;
+            lhGroup.add(cap);
+
+            // 底部互動光圈環
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xCBD5E1, side: THREE.DoubleSide });
+            const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.15, 20), ringMat);
+            ringMesh.rotation.x = -Math.PI / 2;
+            ringMesh.position.y = 0.08;
+            lhGroup.add(ringMesh);
+
+            // 金色旋轉光束 Pivot（過關後才顯示）
+            const beamPivot = new THREE.Group();
+            beamPivot.position.y = 3.05;
+
+            const beamGeo = new THREE.ConeGeometry(1.8, 9.5, 16, 1, true);
+            beamGeo.translate(0, -4.75, 0);
+            beamGeo.rotateX(-Math.PI / 2);
+            const beamMat = new THREE.MeshBasicMaterial({
+                color: 0xFDE047,
+                transparent: true,
+                opacity: 0.36,
+                side: THREE.DoubleSide,
+                depthWrite: false
+            });
+            const beam1 = new THREE.Mesh(beamGeo, beamMat);
+            const beam2 = beam1.clone();
+            beam2.rotation.y = Math.PI; // 雙向燈塔光束
+            beamPivot.add(beam1, beam2);
+            beamPivot.visible = false;
+            lhGroup.add(beamPivot);
+
+            // 點光源
+            const pointLight = new THREE.PointLight(0xFBBF24, 0, 10);
+            pointLight.position.y = 3.2;
+            lhGroup.add(pointLight);
+
+            // 透明點擊碰撞體（放大感應範圍讓小朋友好點擊）
+            const hitBox = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.25, 1.25, 4.4, 8),
+                new THREE.MeshBasicMaterial({ visible: false })
+            );
+            hitBox.position.y = 2.1;
+            hitBox.userData = {
+                type: 'lighthouse',
+                bookId: book.id,
+                islandId: book.islandId,
+                label: `🗼 知識燈塔：《${book.title}》（點擊挑戰）`
+            };
+            lhGroup.add(hitBox);
+            interactiveMeshes.push(hitBox);
+
+            lighthouseObjects[book.id] = {
+                group: lhGroup,
+                lampMat,
+                beamPivot,
+                pointLight,
+                ringMat,
+                hitBox
+            };
+
+            return lhGroup;
+        }
+
+        // 建立 3D 噴火龍夥伴「小雷」（兌換後在天空盤旋拍翅）
+        function create3DDragonCompanion() {
+            dragonGroup = new THREE.Group();
+            const redMat = new THREE.MeshLambertMaterial({ color: 0xF43F5E });
+            const bellyMat = new THREE.MeshLambertMaterial({ color: 0xFBBF24 });
+
+            // 圓滾滾身體與頭部
+            const body = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 10), redMat);
+            body.scale.set(1.3, 0.95, 0.95);
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), redMat);
+            head.position.set(1.05, 0.45, 0);
+
+            // 金色小角
+            const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 6), bellyMat);
+            hornL.position.set(0.95, 1.0, 0.25);
+            const hornR = hornL.clone();
+            hornR.position.z = -0.25;
+
+            // 尾巴
+            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.4, 8), redMat);
+            tail.rotation.z = Math.PI / 2.2;
+            tail.position.set(-1.4, 0.1, 0);
+
+            // 左右拍動翅膀
+            const wingGeo = new THREE.BoxGeometry(0.9, 0.08, 1.6);
+            wingGeo.translate(0, 0, 0.8);
+            const wingL = new THREE.Mesh(wingGeo, bellyMat);
+            wingL.position.set(0, 0.4, 0.4);
+            const wingR = new THREE.Mesh(wingGeo.clone(), bellyMat);
+            wingR.scale.z = -1;
+            wingR.position.set(0, 0.4, -0.4);
+
+            dragonGroup.add(body, head, hornL, hornR, tail, wingL, wingR);
+            dragonGroup.userData = { wingL, wingR };
+            dragonGroup.visible = false; // 兌換後自動開啟
+            scene.add(dragonGroup);
+        }
+
+        // 過關點亮燈塔時的 3D 金色慶祝粒子爆發
+        function spawn3DCelebration(bookId) {
+            const lh = lighthouseObjects[bookId];
+            if (!lh || !scene) return;
+
+            const worldPos = new THREE.Vector3();
+            lh.group.getWorldPosition(worldPos);
+            worldPos.y += 3.5;
+
+            const count = 36;
+            const burstGroup = new THREE.Group();
+            const colors = [0xFBBF24, 0x34D399, 0x38BDF8, 0xFB7185];
+
+            for (let i = 0; i < count; i++) {
+                const p = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(0.28, 0),
+                    new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
+                );
+                p.position.copy(worldPos);
+                p.userData.vel = new THREE.Vector3(
+                    (Math.random() - 0.5) * 0.35,
+                    0.2 + Math.random() * 0.35,
+                    (Math.random() - 0.5) * 0.35
+                );
+                burstGroup.add(p);
+            }
+            burstGroup.userData.life = 90;
+            scene.add(burstGroup);
+            celebrationBursts.push(burstGroup);
+        }
+
+        // 將存檔狀態同步至 3D 世界（點亮燈塔、開啟旋轉光束、顯示 3D 噴火龍）
+        function sync3DWorldWithState() {
+            if (!scene) return;
+            BOOKS.forEach(book => {
+                const lh = lighthouseObjects[book.id];
+                if (!lh) return;
+                const isLit = appState.completedBooks.includes(book.id);
+                if (isLit) {
+                    lh.lampMat.color.setHex(0xFEF08A);
+                    lh.lampMat.emissive.setHex(0xF59E0B);
+                    lh.lampMat.emissiveIntensity = 1.0;
+                    lh.beamPivot.visible = true;
+                    lh.pointLight.intensity = 1.6;
+                    lh.ringMat.color.setHex(0xFBBF24);
+                    lh.hitBox.userData.label = `✨ 已點亮：《${book.title}》（點擊重溫）`;
+                } else {
+                    lh.lampMat.color.setHex(0x94A3B8);
+                    lh.lampMat.emissive.setHex(0x000000);
+                    lh.lampMat.emissiveIntensity = 0;
+                    lh.beamPivot.visible = false;
+                    lh.pointLight.intensity = 0;
+                    lh.ringMat.color.setHex(0xCBD5E1);
+                    lh.hitBox.userData.label = `🗼 待點亮燈塔：《${book.title}》（點擊挑戰）`;
+                }
+            });
+
+            // 檢查是否擁有 3D 噴火龍夥伴
+            const hasDragon = appState.unlockedAvatars.includes('🐲');
+            if (dragonGroup) dragonGroup.visible = hasDragon;
+            const hudDragon = document.getElementById('hud-dragon-pet');
+            if (hudDragon) hudDragon.classList.toggle('hidden', !hasDragon);
+        }
+
+        // 3D 鏡頭平滑飛行切換
+        function flyToIsland(targetId) {
+            // 更新按鈕高亮狀態
+            document.querySelectorAll('.cam-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-600', 'text-white');
+                if (!btn.id.includes('overview')) btn.classList.add('bg-white/90');
+            });
+            const activeBtn = document.getElementById(`cam-${targetId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white/90');
+                activeBtn.classList.add('bg-sky-600', 'text-white');
+            }
+
+            if (targetId === 'overview') {
+                closeIslandDrawer();
+                cameraFlight = {
+                    pos: new THREE.Vector3(0, 34, 46),
+                    lookAt: new THREE.Vector3(0, 1, 1)
+                };
+                return;
+            }
+
+            const island = ISLANDS.find(i => i.id === targetId);
+            if (!island) return;
+
+            cameraFlight = {
+                pos: new THREE.Vector3(island.camOffset.x, island.camOffset.y, island.camOffset.z),
+                lookAt: new THREE.Vector3(island.pos.x, 2.5, island.pos.z)
+            };
+            openIslandDrawer(island.id);
+        }
+
+        function openIslandDrawer(islandId) {
+            const island = ISLANDS.find(i => i.id === islandId);
+            if (!island) return;
+            const books = BOOKS.filter(b => b.islandId === islandId);
+            document.getElementById('drawer-island-name').textContent = `🏝️ ${island.name}`;
+            document.getElementById('drawer-island-sub').textContent = island.subtitle;
+
+            document.getElementById('drawer-books-list').innerHTML = books.map(b => {
+                const isDone = appState.completedBooks.includes(b.id);
+                return `
+                <div onclick="openBookChallenge('${b.id}')" class="cursor-pointer p-2.5 rounded-2xl border-2 ${isDone ? 'bg-amber-50 border-amber-300' : 'bg-white hover:border-sky-400 border-slate-200'} flex items-center justify-between gap-2 transition">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">${isDone ? '✨' : '🗼'}</span>
+                        <div>
+                            <div class="text-xs font-black text-slate-800 line-clamp-1">${b.title}</div>
+                            <div class="text-[10px] font-bold text-amber-600">${b.grade}・⚡ +${b.energy}</div>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-black px-2.5 py-1 rounded-xl ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-500 text-white'}">
+                        ${isDone ? '已點亮' : '闖關'}
+                    </span>
+                </div>`;
+            }).join('');
+
+            document.getElementById('selected-island-drawer').classList.remove('hidden');
+        }
+
+        function closeIslandDrawer() {
+            document.getElementById('selected-island-drawer').classList.add('hidden');
+        }
+
+        // Raycaster 滑鼠點擊與懸停提示
+        function setup3DInteractions(canvas) {
+            let downPos = { x: 0, y: 0 };
+            const tooltip = document.getElementById('island-tooltip');
+
+            canvas.addEventListener('pointerdown', (e) => {
+                downPos = { x: e.clientX, y: e.clientY };
+                // 使用者手動拖曳時取消自動飛行鎖定
+                cameraFlight = null;
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const hits = raycaster.intersectObjects(interactiveMeshes, false);
+                if (hits.length > 0) {
+                    canvas.style.cursor = 'pointer';
+                    const data = hits[0].object.userData;
+                    tooltip.textContent = data.label || '點擊互動';
+                    tooltip.style.left = `${e.clientX + 14}px`;
+                    tooltip.style.top = `${e.clientY + 14}px`;
+                    tooltip.classList.remove('opacity-0');
+                } else {
+                    canvas.style.cursor = 'grab';
+                    tooltip.classList.add('opacity-0');
+                }
+            });
+
+            canvas.addEventListener('pointerleave', () => {
+                tooltip.classList.add('opacity-0');
+            });
+
+            canvas.addEventListener('pointerup', (e) => {
+                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+                if (dist > 6) return; // 區分拖曳旋轉與點擊
+
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const hits = raycaster.intersectObjects(interactiveMeshes, false);
+                if (hits.length > 0) {
+                    const data = hits[0].object.userData;
+                    if (data.type === 'lighthouse') {
+                        flyToIsland(data.islandId);
+                        openBookChallenge(data.bookId);
+                    } else if (data.type === 'island') {
+                        flyToIsland(data.islandId);
+                    }
+                }
+            });
+        }
+
+        function onWindowResize3D() {
+            const container = document.getElementById('world-3d-wrapper');
+            if (!container || !renderer || !camera) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            if (w === 0 || h === 0) return;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        // WebGL 主動畫迴圈
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const t = performance.now() * 0.001;
+
+            // 1. 動態海洋波浪起伏
+            if (oceanMesh) {
+                const pos = oceanMesh.geometry.attributes.position;
+                const origY = oceanMesh.geometry.userData.origY;
+                for (let i = 0; i < pos.count; i++) {
+                    const x = pos.getX(i);
+                    const z = pos.getZ(i);
+                    pos.setY(i, origY[i] + Math.sin(x * 0.18 + t * 1.6) * 0.28 + Math.cos(z * 0.18 + t * 1.3) * 0.28);
+                }
+                pos.needsUpdate = true;
+            }
+
+            // 2. 探險小船環繞中央海域航行
+            if (boatGroup) {
+                const boatAngle = t * 0.35;
+                const radius = 8.5;
+                boatGroup.position.x = Math.cos(boatAngle) * radius;
+                boatGroup.position.z = Math.sin(boatAngle) * radius;
+                boatGroup.position.y = 0.2 + Math.sin(t * 3) * 0.15;
+                boatGroup.rotation.y = -boatAngle + Math.PI;
+                boatGroup.rotation.z = Math.sin(t * 2.5) * 0.08;
+            }
+
+            // 3. 3D 噴火龍夥伴在天空盤旋拍翅
+            if (dragonGroup && dragonGroup.visible) {
+                const dAngle = t * 0.7;
+                dragonGroup.position.set(Math.cos(dAngle) * 14, 10.5 + Math.sin(t * 2.5) * 0.8, Math.sin(dAngle) * 14);
+                dragonGroup.rotation.y = -dAngle + Math.PI / 2;
+                const flap = Math.sin(t * 10) * 0.55;
+                dragonGroup.userData.wingL.rotation.x = flap;
+                dragonGroup.userData.wingR.rotation.x = -flap;
+            }
+
+            // 4. 雲朵緩慢漂浮
+            cloudsList.forEach(c => {
+                c.position.x += c.userData.speed;
+                if (c.position.x > 42) c.position.x = -42;
+                c.position.y = c.userData.baseY + Math.sin(t + c.userData.phase) * 0.4;
+            });
+
+            // 5. 行星環與安平時光齒輪自轉
+            rotatingParts.forEach(item => {
+                item.mesh.rotation[item.axis] += item.speed;
+            });
+
+            // 6. 已點亮之 3D 知識燈塔金色光束旋轉
+            Object.values(lighthouseObjects).forEach(lh => {
+                if (lh.beamPivot.visible) {
+                    lh.beamPivot.rotation.y += 0.025;
+                }
+            });
+
+            // 7. 慶祝粒子動畫更新
+            for (let i = celebrationBursts.length - 1; i >= 0; i--) {
+                const b = celebrationBursts[i];
+                b.userData.life--;
+                b.children.forEach(p => {
+                    p.position.add(p.userData.vel);
+                    p.userData.vel.y -= 0.008;
+                    p.rotation.x += 0.1;
+                    p.rotation.y += 0.1;
+                });
+                if (b.userData.life <= 0) {
+                    scene.remove(b);
+                    celebrationBursts.splice(i, 1);
+                }
+            }
+
+            // 8. 鏡頭平滑飛行插值
+            if (cameraFlight) {
+                camera.position.lerp(cameraFlight.pos, 0.06);
+                controls.target.lerp(cameraFlight.lookAt, 0.06);
+                if (camera.position.distanceTo(cameraFlight.pos) < 0.25) {
+                    cameraFlight = null;
+                }
+            }
+
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        // =========================================================================
+        // 4. UI 介面渲染 (HUD、四大島嶼清單、CSS 3D 圖書館、兌換所、閱讀護照)
+        // =========================================================================
         function updateHeaderUI() {
-            const rankInfo = getExplorerRank(appState.completedBooks.length);
+            const count = appState.completedBooks.length;
+            const rankInfo = getExplorerRank(count);
             document.getElementById('header-name').textContent = appState.name;
             document.getElementById('header-avatar').textContent = appState.avatar;
             document.getElementById('header-level-badge').textContent = `Lv.${rankInfo.lv}`;
             document.getElementById('header-rank').textContent = rankInfo.title;
             document.getElementById('header-xp-bar').style.width = `${rankInfo.progress}%`;
+            document.getElementById('header-lighthouses').textContent = `${count}/${BOOKS.length}`;
             document.getElementById('header-energy').textContent = appState.energy;
 
             const avatarBox = document.getElementById('header-avatar-box');
-            avatarBox.className = `w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl relative cursor-pointer ${appState.activeFrame}`;
+            avatarBox.className = `w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl relative cursor-pointer transition hover:scale-105 ${appState.activeFrame}`;
 
-            // 更新地圖總進度
-            document.getElementById('map-progress-text').textContent = `${appState.completedBooks.length} / ${BOOKS.length}`;
-
-            // 更新商店能量顯示
             const storeEnergy = document.getElementById('store-energy-display');
             if (storeEnergy) storeEnergy.textContent = appState.energy;
         }
 
-        // 切換分頁
         function switchTab(tabName) {
-            const views = ['map', 'library', 'store', 'passport'];
-            views.forEach(v => {
+            ['map', 'library', 'store', 'passport'].forEach(v => {
                 document.getElementById(`view-${v}`).classList.add('hidden');
                 const btn = document.getElementById(`tab-${v}`);
                 btn.classList.remove('bg-sky-600', 'text-white', 'shadow-md');
-                btn.classList.add('bg-white', 'text-slate-600');
+                btn.classList.add('bg-white/80', 'text-slate-600');
             });
 
             document.getElementById(`view-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`tab-${tabName}`);
-            activeBtn.classList.remove('bg-white', 'text-slate-600');
+            activeBtn.classList.remove('bg-white/80', 'text-slate-600');
             activeBtn.classList.add('bg-sky-600', 'text-white', 'shadow-md');
 
-            if (tabName === 'map') renderIslandsMap();
+            if (tabName === 'map') {
+                renderIslandsMap();
+                setTimeout(onWindowResize3D, 50);
+            }
             if (tabName === 'library') renderLibrary('all');
             if (tabName === 'store') renderStore();
             if (tabName === 'passport') renderPassport();
         }
 
-        // 渲染探險地圖 (四大主題島嶼)
+        // 渲染地圖下方的四大島嶼任務卡片
         function renderIslandsMap() {
             const grid = document.getElementById('islands-grid');
             grid.innerHTML = ISLANDS.map(island => {
                 const islandBooks = BOOKS.filter(b => b.islandId === island.id);
-                const completedInIsland = islandBooks.filter(b => appState.completedBooks.includes(b.id)).length;
-                const isAllDone = completedInIsland === islandBooks.length;
+                const doneCount = islandBooks.filter(b => appState.completedBooks.includes(b.id)).length;
+                const isAllDone = doneCount === islandBooks.length;
 
                 return `
-                <div class="bg-white rounded-3xl border-4 ${island.borderColor} shadow-md overflow-hidden flex flex-col justify-between transition-transform hover:-translate-y-1">
-                    <!-- 島嶼頂部橫幅 -->
-                    <div class="bg-gradient-to-r ${island.bgGradient} p-5 text-white flex items-center justify-between">
+                <div class="glass-hud rounded-3xl border-2 ${island.borderColor} overflow-hidden flex flex-col justify-between">
+                    <div onclick="flyToIsland('${island.id}')" class="cursor-pointer bg-gradient-to-r ${island.bgGradient} p-4 sm:p-5 text-white flex items-center justify-between hover:brightness-105 transition">
                         <div class="flex items-center gap-3">
-                            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl">
+                            <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
                                 <i class="ph-fill ${island.icon}"></i>
                             </div>
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <h3 class="text-xl font-black">${island.name}</h3>
-                                    ${isAllDone ? '<span class="bg-amber-300 text-amber-950 text-[11px] font-black px-2 py-0.5 rounded-full">★ 島嶼已制霸</span>' : ''}
+                                    <h3 class="text-lg font-black">${island.name}</h3>
+                                    ${isAllDone ? '<span class="bg-amber-300 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full">★ 燈塔全亮</span>' : ''}
                                 </div>
-                                <p class="text-xs text-white/90 mt-0.5">${island.subtitle}</p>
+                                <p class="text-xs text-white/90">${island.subtitle}</p>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <span class="text-xs font-bold bg-black/20 px-3 py-1 rounded-full">
-                                燈塔 ${completedInIsland}/${islandBooks.length}
-                            </span>
-                        </div>
+                        <span class="text-xs font-black bg-black/20 px-3 py-1 rounded-full shrink-0">
+                            🗼 ${doneCount}/${islandBooks.length}
+                        </span>
                     </div>
 
-                    <!-- 島嶼上的任務關卡節點 -->
-                    <div class="${island.lightBg} p-5 flex-1 flex flex-col justify-center gap-3">
+                    <div class="${island.lightBg} p-4 space-y-2.5">
                         ${islandBooks.map((book, idx) => {
                             const isDone = appState.completedBooks.includes(book.id);
                             return `
-                            <div onclick="openBookChallenge('${book.id}')" class="cursor-pointer bg-white rounded-2xl p-3.5 border-2 ${isDone ? 'border-amber-400 shadow-sm' : 'border-slate-200 hover:border-sky-400'} flex items-center justify-between gap-3 transition-all group">
+                            <div onclick="flyToIsland('${island.id}'); openBookChallenge('${book.id}')" class="cursor-pointer bg-white rounded-2xl p-3 border-2 ${isDone ? 'border-amber-400' : 'border-slate-200 hover:border-sky-400'} flex items-center justify-between gap-3 transition group">
                                 <div class="flex items-center gap-3">
-                                    <!-- 燈塔狀態圖示 -->
-                                    <div class="w-11 h-11 rounded-xl ${isDone ? 'bg-amber-400 text-white animate-pulse-glow' : 'bg-slate-100 text-slate-400 group-hover:bg-sky-100 group-hover:text-sky-600'} flex items-center justify-center text-xl font-black shrink-0 transition">
+                                    <div class="w-10 h-10 rounded-xl ${isDone ? 'bg-amber-400 text-white animate-pulse-glow' : 'bg-slate-100 text-slate-400 group-hover:bg-sky-100 group-hover:text-sky-600'} flex items-center justify-center text-lg font-black shrink-0">
                                         ${isDone ? '<i class="ph-fill ph-lighthouse"></i>' : `0${idx + 1}`}
                                     </div>
                                     <div>
@@ -904,71 +1844,60 @@
                                             <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${book.grade}</span>
                                             <span class="text-xs font-bold text-amber-600">⚡ +${book.energy}</span>
                                         </div>
-                                        <h4 class="font-black text-slate-800 text-sm sm:text-base group-hover:text-sky-600 transition mt-0.5">${book.title}</h4>
+                                        <h4 class="font-black text-slate-800 text-sm sm:text-base group-hover:text-sky-600 transition">${book.title}</h4>
                                     </div>
                                 </div>
-
-                                <div class="shrink-0">
-                                    ${isDone 
-                                        ? '<span class="inline-flex items-center gap-1 text-xs font-black text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200"><i class="ph-bold ph-check-circle"></i> 已點亮</span>'
-                                        : '<span class="inline-flex items-center gap-1 text-xs font-black text-white bg-sky-500 group-hover:bg-sky-600 px-3 py-1.5 rounded-xl shadow-sm">挑戰 <i class="ph-bold ph-caret-right"></i></span>'
-                                    }
-                                </div>
-                            </div>
-                            `;
+                                <span class="shrink-0 text-xs font-black px-3 py-1.5 rounded-xl ${isDone ? 'text-emerald-600 bg-emerald-50 border border-emerald-200' : 'text-white bg-sky-500 group-hover:bg-sky-600'}">
+                                    ${isDone ? '✨ 已點亮' : '挑戰 ➔'}
+                                </span>
+                            </div>`;
                         }).join('')}
                     </div>
-                </div>
-                `;
+                </div>`;
             }).join('');
         }
 
-        // 渲染書香圖書館
+        // 渲染 CSS 3D 分級書香圖書館
         function renderLibrary(gradeFilter = 'all') {
-            // 更新篩選按鈕樣式
             document.querySelectorAll('.grade-btn').forEach(btn => {
                 btn.classList.remove('bg-emerald-500', 'text-white', 'shadow-sm');
-                btn.classList.add('bg-slate-100', 'text-slate-600');
+                btn.classList.add('bg-white', 'text-slate-600');
                 if ((gradeFilter === 'all' && btn.textContent.includes('全部')) || btn.textContent.includes(gradeFilter)) {
-                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                    btn.classList.remove('bg-white', 'text-slate-600');
                     btn.classList.add('bg-emerald-500', 'text-white', 'shadow-sm');
                 }
             });
 
-            const filteredBooks = gradeFilter === 'all' ? BOOKS : BOOKS.filter(b => b.grade === gradeFilter);
+            const list = gradeFilter === 'all' ? BOOKS : BOOKS.filter(b => b.grade === gradeFilter);
             const grid = document.getElementById('library-grid');
 
-            grid.innerHTML = filteredBooks.map(book => {
+            grid.innerHTML = list.map(book => {
                 const island = ISLANDS.find(i => i.id === book.islandId);
                 const isDone = appState.completedBooks.includes(book.id);
 
                 return `
-                <div class="bg-white rounded-3xl p-5 border-2 border-slate-100 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div class="glass-hud rounded-3xl p-5 flex flex-col justify-between book-3d-scene group">
                     <div>
-                        <!-- 書本立體封面 -->
-                        <div class="w-full h-44 ${book.coverBg} book-cover flex flex-col items-center justify-center p-4 text-center text-white mb-4">
-                            <span class="text-4xl mb-2 drop-shadow">${book.coverEmoji}</span>
-                            <h4 class="font-black text-base leading-tight drop-shadow-sm">${book.title}</h4>
+                        <!-- CSS 3D 立體傾斜翻轉書封 -->
+                        <div onclick="openBookChallenge('${book.id}')" class="cursor-pointer w-full h-48 ${book.coverBg} book-3d-card book-cover-3d flex flex-col items-center justify-center p-4 text-center text-white mb-4">
+                            <span class="text-5xl mb-2 drop-shadow-md">${book.coverEmoji}</span>
+                            <h4 class="font-black text-base leading-snug drop-shadow">${book.title}</h4>
+                            <span class="mt-2 text-[10px] font-bold bg-black/25 px-2.5 py-0.5 rounded-full">${book.author}</span>
                         </div>
 
                         <div class="flex items-center justify-between gap-1 mb-2">
-                            <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md">${island.name}</span>
-                            <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">${book.grade}</span>
+                            <span class="text-[11px] font-bold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">${island.name}</span>
+                            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">${book.grade}</span>
                         </div>
 
                         <h3 class="font-black text-lg text-slate-800 line-clamp-1">${book.title}</h3>
-                        <p class="text-xs text-slate-400 font-bold mb-2">${book.author}</p>
-                        <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">${book.summary}</p>
+                        <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed mt-1 mb-4">${book.summary}</p>
                     </div>
 
-                    <button onclick="openBookChallenge('${book.id}')" class="w-full btn-3d ${isDone ? 'bg-emerald-500 hover:bg-emerald-400' : 'bg-amber-400 hover:bg-amber-300 text-amber-950'} text-white font-black py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
-                        ${isDone 
-                            ? '<i class="ph-bold ph-check-circle"></i> 已完成認證 (再玩一次)' 
-                            : `<i class="ph-fill ph-sword text-amber-950"></i> <span class="text-amber-950">開始挑戰 (+${book.energy}⚡)</span>`
-                        }
+                    <button onclick="openBookChallenge('${book.id}')" class="w-full btn-3d ${isDone ? 'bg-emerald-500 hover:bg-emerald-400 text-white' : 'bg-amber-400 hover:bg-amber-300 text-amber-950'} font-black py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                        ${isDone ? '<i class="ph-fill ph-lighthouse"></i> 燈塔已點亮 (再次挑戰)' : `<i class="ph-fill ph-sword"></i> 開始闖關 (+${book.energy}⚡)`}
                     </button>
-                </div>
-                `;
+                </div>`;
             }).join('');
         }
 
@@ -985,38 +1914,36 @@
                 let isOwned = false;
                 if (item.type === 'frame' && appState.unlockedFrames.includes(item.frameClass)) isOwned = true;
                 if (item.type === 'avatar' && appState.unlockedAvatars.includes(item.avatarEmoji)) isOwned = true;
-
                 const canAfford = appState.energy >= item.cost;
 
                 return `
-                <div class="bg-white rounded-3xl p-6 border-2 border-amber-100 shadow-sm flex flex-col justify-between">
+                <div class="glass-hud rounded-3xl p-6 flex flex-col justify-between transition hover:-translate-y-1">
                     <div>
                         <div class="flex items-start justify-between mb-4">
-                            <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-4xl">
+                            <div class="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-4xl shadow-inner">
                                 ${item.icon}
                             </div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${item.badgeColor}">
-                                ${item.type === 'frame' ? '頭像外框' : item.type === 'avatar' ? '探險夥伴' : '實體/榮譽券'}
+                            <span class="text-xs font-black px-2.5 py-1 rounded-full ${item.badgeColor}">
+                                ${item.type === 'frame' ? '光環外框' : item.type === 'avatar' ? '3D 飛行夥伴' : '榮譽兌換券'}
                             </span>
                         </div>
                         <h3 class="text-lg font-black text-slate-800 mb-1">${item.name}</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed mb-5">${item.desc}</p>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-5">${item.desc}</p>
                     </div>
 
                     <div>
                         ${isOwned 
-                            ? `<button disabled class="w-full py-3 rounded-2xl font-black text-sm bg-slate-100 text-slate-400 cursor-not-allowed">已擁有此裝扮</button>`
+                            ? `<button disabled class="w-full py-3 rounded-2xl font-black text-sm bg-emerald-50 text-emerald-600 border border-emerald-200 cursor-not-allowed">✓ 已解鎖並啟用中</button>`
                             : `<button onclick="promptRedeemItem('${item.id}')" ${!canAfford ? 'disabled' : ''} class="w-full btn-3d py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 ${canAfford ? 'bg-amber-400 hover:bg-amber-300 text-amber-950' : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'}">
                                 <i class="ph-fill ph-lightning"></i> ${item.cost} 能量兌換
                                </button>`
                         }
                     </div>
-                </div>
-                `;
+                </div>`;
             }).join('');
         }
 
-        // 渲染閱讀護照與徽章
+        // 渲染閱讀護照與 3D 立體徽章牆
         function renderPassport() {
             const rankInfo = getExplorerRank(appState.completedBooks.length);
             document.getElementById('student-name-input').value = appState.name;
@@ -1024,68 +1951,61 @@
             document.getElementById('passport-rank').textContent = `Lv.${rankInfo.lv} ${rankInfo.title}`;
             document.getElementById('passport-avatar-box').className = `w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center text-5xl mb-3 shadow-md ${appState.activeFrame}`;
 
-            // 統計數字
             document.getElementById('stat-books').textContent = appState.completedBooks.length;
             document.getElementById('stat-badges').textContent = appState.unlockedBadges.length;
             document.getElementById('stat-logs').textContent = appState.reflections.length;
 
-            // 可選頭像
-            const avatarSelector = document.getElementById('avatar-selector');
-            avatarSelector.innerHTML = appState.unlockedAvatars.map(av => `
-                <button onclick="selectAvatar('${av}')" class="text-2xl p-2 rounded-xl border-2 transition ${appState.avatar === av ? 'border-sky-500 bg-sky-50 scale-105' : 'border-slate-100 hover:border-sky-200'}">
+            document.getElementById('avatar-selector').innerHTML = appState.unlockedAvatars.map(av => `
+                <button onclick="selectAvatar('${av}')" class="text-2xl p-2 rounded-xl border-2 transition ${appState.avatar === av ? 'border-sky-500 bg-sky-50 scale-105' : 'border-slate-100 bg-white hover:border-sky-200'}">
                     ${av}
                 </button>
             `).join('');
 
-            // 可選外框
             const frameNames = {
                 'frame-default': '經典陽光框',
                 'frame-royal': '黃金榮耀框',
                 'frame-galaxy': '星雲幻紫框'
             };
-            const frameSelector = document.getElementById('frame-selector');
-            frameSelector.innerHTML = appState.unlockedFrames.map(fr => `
-                <button onclick="selectFrame('${fr}')" class="text-xs font-bold py-2 px-3 rounded-xl border-2 transition ${appState.activeFrame === fr ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-100 text-slate-600 hover:border-amber-200'}">
+            document.getElementById('frame-selector').innerHTML = appState.unlockedFrames.map(fr => `
+                <button onclick="selectFrame('${fr}')" class="text-xs font-black py-2 px-3 rounded-xl border-2 transition ${appState.activeFrame === fr ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-100 bg-white text-slate-600 hover:border-amber-200'}">
                     ${frameNames[fr] || fr}
                 </button>
             `).join('');
 
-            // 徽章牆
-            const badgesGrid = document.getElementById('badges-grid');
-            badgesGrid.innerHTML = BADGES.map(b => {
+            // 3D 立體榮譽徽章牆
+            document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
                 const unlocked = appState.unlockedBadges.includes(b.id);
                 return `
-                <div class="p-3.5 rounded-2xl border-2 text-center transition ${unlocked ? 'bg-amber-50/70 border-amber-300 shadow-sm' : 'bg-slate-50 border-slate-100 opacity-55 grayscale'}">
-                    <div class="text-3xl mb-1.5">${b.icon}</div>
+                <div class="badge-3d ${unlocked ? 'unlocked border-2 border-amber-400' : 'bg-slate-100/80 border-2 border-slate-200 opacity-55 grayscale'} p-4 rounded-2xl text-center">
+                    <div class="text-4xl mb-1.5 drop-shadow-sm">${b.icon}</div>
                     <div class="font-black text-xs text-slate-800">${b.name}</div>
-                    <div class="text-[10px] text-slate-500 mt-0.5">${unlocked ? b.desc : `條件：${b.conditionText}`}</div>
-                </div>
-                `;
+                    <div class="text-[10px] text-slate-600 mt-1">${unlocked ? b.desc : `未解鎖：${b.conditionText}`}</div>
+                </div>`;
             }).join('');
 
-            // 已兌換券
+            // 已兌換獎勵券
             const couponsList = document.getElementById('my-coupons-list');
             if (appState.redeemedCoupons.length === 0) {
-                couponsList.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl">尚未兌換任何獎勵券，快去「獎勵兌換所」看看吧！</div>`;
+                couponsList.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">尚未兌換任何獎勵券，快去「獎勵兌換所」看看吧！</div>`;
             } else {
                 couponsList.innerHTML = appState.redeemedCoupons.map(c => `
-                    <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
+                    <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-purple-50 border-2 border-purple-200">
                         <div class="text-3xl">${c.icon}</div>
                         <div>
-                            <div class="font-black text-sm text-purple-900">${c.name}</div>
+                            <div class="font-black text-sm text-purple-950">${c.name}</div>
                             <div class="text-[11px] text-purple-600">兌換日期：${c.date}</div>
                         </div>
                     </div>
                 `).join('');
             }
 
-            // 閱讀心得本
+            // 閱讀心得日誌紀錄
             const logsList = document.getElementById('reflection-logs-list');
             if (appState.reflections.length === 0) {
-                logsList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-slate-50 rounded-2xl">還沒有寫過閱讀心得喔！</div>`;
+                logsList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">還沒有寫過閱讀心得喔！</div>`;
             } else {
                 logsList.innerHTML = appState.reflections.map(r => `
-                    <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                    <div class="p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm">
                         <div class="flex items-center justify-between mb-1">
                             <span class="font-black text-sm text-emerald-900">📖 《${escapeHTML(r.bookTitle)}》</span>
                             <span class="text-[11px] text-slate-400">${r.date}</span>
@@ -1096,7 +2016,9 @@
             }
         }
 
-        // --- 5. 互動測驗挑戰邏輯 ---
+        // =========================================================================
+        // 5. 閱讀理解三關卡測驗與心得日誌邏輯
+        // =========================================================================
         let currentQuizBook = null;
         let currentQuestionIdx = 0;
         let quizScore = 0;
@@ -1108,9 +2030,8 @@
             currentQuizBook = book;
             const island = ISLANDS.find(i => i.id === book.islandId);
 
-            // 填入書籍導讀資訊
             const coverEl = document.getElementById('modal-book-cover');
-            coverEl.className = `w-32 h-44 shrink-0 ${book.coverBg} book-cover flex flex-col items-center justify-center p-3 text-center text-white font-black shadow-lg`;
+            coverEl.className = `w-32 h-44 ${book.coverBg} book-3d-card book-cover-3d flex flex-col items-center justify-center p-3 text-center text-white font-black`;
             coverEl.innerHTML = `<span class="text-4xl mb-2">${book.coverEmoji}</span><span class="text-xs leading-tight">${book.title}</span>`;
 
             document.getElementById('modal-island-tag').textContent = island.name;
@@ -1120,7 +2041,6 @@
             document.getElementById('modal-book-author').textContent = book.author;
             document.getElementById('modal-book-summary').textContent = book.summary;
 
-            // 顯示導讀階段
             document.getElementById('quiz-step-intro').classList.remove('hidden');
             document.getElementById('quiz-step-questions').classList.add('hidden');
             document.getElementById('quiz-step-result').classList.add('hidden');
@@ -1130,6 +2050,18 @@
         function closeQuizModal() {
             document.getElementById('quiz-modal').classList.add('hidden');
             renderIslandsMap();
+        }
+
+        function closeQuizModalAndFocus() {
+            const book = currentQuizBook;
+            closeQuizModal();
+            if (book) {
+                switchTab('map');
+                flyToIsland(book.islandId);
+                if (appState.completedBooks.includes(book.id)) {
+                    spawn3DCelebration(book.id);
+                }
+            }
         }
 
         function startQuizQuestions() {
@@ -1143,9 +2075,8 @@
         function renderCurrentQuestion() {
             hasAnsweredCurrent = false;
             const qData = currentQuizBook.questions[currentQuestionIdx];
-            document.getElementById('quiz-progress-label').textContent = `第 ${currentQuestionIdx + 1} / ${currentQuizBook.questions.length} 題`;
-            
-            // 更新進度點點
+            document.getElementById('quiz-progress-label').textContent = `第 ${currentQuestionIdx + 1} / ${currentQuizBook.questions.length} 關`;
+
             const dots = document.getElementById('quiz-dots').children;
             for (let i = 0; i < dots.length; i++) {
                 dots[i].className = `w-3 h-3 rounded-full ${i <= currentQuestionIdx ? 'bg-sky-500' : 'bg-slate-200'}`;
@@ -1155,9 +2086,8 @@
             document.getElementById('quiz-feedback-box').classList.add('hidden');
             document.getElementById('quiz-next-btn').classList.add('hidden');
 
-            const optionsContainer = document.getElementById('quiz-options-container');
             const labels = ['A', 'B', 'C'];
-            optionsContainer.innerHTML = qData.options.map((opt, idx) => `
+            document.getElementById('quiz-options-container').innerHTML = qData.options.map((opt, idx) => `
                 <button onclick="selectQuizOption(${idx})" id="opt-btn-${idx}" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-slate-700 flex items-center gap-3 transition">
                     <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-black shrink-0">${labels[idx]}</span>
                     <span>${opt}</span>
@@ -1173,7 +2103,6 @@
             const isCorrect = selectedIdx === qData.answer;
             const feedbackBox = document.getElementById('quiz-feedback-box');
 
-            // 標示對錯按鈕樣式
             qData.options.forEach((_, idx) => {
                 const btn = document.getElementById(`opt-btn-${idx}`);
                 btn.disabled = true;
@@ -1189,15 +2118,15 @@
             if (isCorrect) {
                 quizScore++;
                 feedbackBox.className = 'p-4 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-800 flex items-center gap-2';
-                feedbackBox.innerHTML = '<i class="ph-fill ph-check-circle text-xl text-emerald-600"></i> 太棒了！完全答對！';
+                feedbackBox.innerHTML = '<i class="ph-fill ph-check-circle text-xl text-emerald-600"></i> 答對了！知識能量注入中！';
             } else {
                 feedbackBox.className = 'p-4 rounded-2xl text-sm font-bold bg-rose-100 text-rose-800 flex items-center gap-2';
-                feedbackBox.innerHTML = `<i class="ph-fill ph-x-circle text-xl text-rose-600"></i> 哎呀答錯囉！正確答案是：${qData.options[qData.answer]}`;
+                feedbackBox.innerHTML = `<i class="ph-fill ph-x-circle text-xl text-rose-600"></i> 差一點點！正確答案是：${qData.options[qData.answer]}`;
             }
 
             feedbackBox.classList.remove('hidden');
             const nextBtn = document.getElementById('quiz-next-btn');
-            nextBtn.textContent = currentQuestionIdx < currentQuizBook.questions.length - 1 ? '下一題 ➔' : '查看挑戰結果 🏆';
+            nextBtn.textContent = currentQuestionIdx < currentQuizBook.questions.length - 1 ? '下一關 ➔' : '點亮 3D 知識燈塔 🏆';
             nextBtn.classList.remove('hidden');
         }
 
@@ -1219,68 +2148,85 @@
 
             if (passed) {
                 triggerConfetti();
-                document.getElementById('result-icon').textContent = '🎉';
-                document.getElementById('result-title').textContent = '挑戰成功！點亮燈塔！';
-                document.getElementById('result-desc').textContent = `你在《${currentQuizBook.title}》答對了 ${quizScore} / 3 題！`;
+                document.getElementById('result-icon').textContent = '🗼';
+                document.getElementById('result-title').textContent = '闖關成功！3D 燈塔已點亮！';
+                document.getElementById('result-desc').textContent = `你在《${currentQuizBook.title}》答對了 ${quizScore} / 3 題，金色旋轉光束已啟動！`;
 
                 if (!alreadyCompleted) {
                     appState.completedBooks.push(currentQuizBook.id);
                     appState.energy += currentQuizBook.energy;
                     appState.totalEarnedEnergy += currentQuizBook.energy;
                     saveState();
+                    spawn3DCelebration(currentQuizBook.id);
                     document.getElementById('result-reward-box').classList.remove('hidden');
                     document.getElementById('result-points-earned').textContent = `+${currentQuizBook.energy} 布可能量`;
                 } else {
-                    document.getElementById('result-reward-box').classList.remove('hidden');
-                    document.getElementById('result-points-earned').textContent = '已完成過此認證（溫故知新 +5⚡）';
                     appState.energy += 5;
                     appState.totalEarnedEnergy += 5;
                     saveState();
+                    spawn3DCelebration(currentQuizBook.id);
+                    document.getElementById('result-reward-box').classList.remove('hidden');
+                    document.getElementById('result-points-earned').textContent = '複習獎勵 +5 布可能量';
+                }
+                // 若島嶼抽屜開啟中則同步更新
+                if (!document.getElementById('selected-island-drawer').classList.contains('hidden')) {
+                    openIslandDrawer(currentQuizBook.islandId);
                 }
             } else {
                 document.getElementById('result-icon').textContent = '💪';
-                document.getElementById('result-title').textContent = '差一點點就成功了！';
-                document.getElementById('result-desc').textContent = `你答對了 ${quizScore} / 3 題（需答對 2 題以上），再仔細讀一次故事簡介挑戰看看吧！`;
+                document.getElementById('result-title').textContent = '再試一次就能點亮燈塔！';
+                document.getElementById('result-desc').textContent = `你答對了 ${quizScore} / 3 題（需答對 2 題以上），回想一下故事內容再挑戰吧！`;
                 document.getElementById('result-reward-box').classList.add('hidden');
             }
         }
 
-        // --- 6. 撰寫閱讀心得邏輯 ---
+        // 閱讀心得儲存共用處理
+        function addNewReflection(title, content) {
+            appState.reflections.unshift({
+                id: 'ref_' + Date.now(),
+                bookTitle: title,
+                content: content,
+                date: new Date().toLocaleDateString('zh-TW')
+            });
+            appState.energy += 30;
+            appState.totalEarnedEnergy += 30;
+            saveState();
+            triggerConfetti();
+            showToast('✍️ 閱讀心得已記錄！獲得 +30 布可能量！');
+            if (!document.getElementById('view-passport').classList.contains('hidden')) {
+                renderPassport();
+            }
+        }
+
         function openReflectionModal() {
             document.getElementById('reflection-modal').classList.remove('hidden');
         }
         function closeReflectionModal() {
             document.getElementById('reflection-modal').classList.add('hidden');
         }
-        function submitReflection(e) {
+        function submitModalReflection(e) {
             e.preventDefault();
-            const title = document.getElementById('ref-book-title').value.trim();
-            const content = document.getElementById('ref-content').value.trim();
-            if (!title || content.length < 10) return;
-
-            const today = new Date().toLocaleDateString('zh-TW');
-            appState.reflections.unshift({
-                id: 'ref_' + Date.now(),
-                bookTitle: title,
-                content: content,
-                date: today
-            });
-
-            appState.energy += 30;
-            appState.totalEarnedEnergy += 30;
-            saveState();
-
+            const t = document.getElementById('ref-book-title').value.trim();
+            const c = document.getElementById('ref-content').value.trim();
+            if (!t || c.length < 10) return;
+            addNewReflection(t, c);
             document.getElementById('ref-book-title').value = '';
             document.getElementById('ref-content').value = '';
             closeReflectionModal();
-            triggerConfetti();
-            showToast('✍️ 心得已儲存！獲得 +30 布可能量！');
-            if (!document.getElementById('view-passport').classList.contains('hidden')) {
-                renderPassport();
-            }
+        }
+        function submitInlineReflection(e) {
+            e.preventDefault();
+            const t = document.getElementById('inline-ref-title').value.trim();
+            const c = document.getElementById('inline-ref-content').value.trim();
+            if (!t || c.length < 10) return;
+            addNewReflection(t, c);
+            document.getElementById('inline-ref-title').value = '';
+            document.getElementById('inline-ref-content').value = '';
         }
 
-        // --- 7. 獎勵兌換與裝扮邏輯 ---
+        // =========================================================================
+        // 6. 獎勵兌換、徽章判定與輔助互動
+        // =========================================================================
         let pendingConfirmCallback = null;
 
         function showConfirmModal(icon, title, message, onYes) {
@@ -1308,7 +2254,7 @@
             showConfirmModal(
                 item.icon,
                 `兌換「${item.name}」`,
-                `確定要花費 ⚡ ${item.cost} 點布可能量兌換這個獎勵嗎？`,
+                `確定要使用 ⚡ ${item.cost} 點布可能量兌換這項獎勵嗎？`,
                 () => {
                     appState.energy -= item.cost;
                     if (item.type === 'frame') {
@@ -1328,7 +2274,11 @@
                     saveState();
                     renderStore();
                     triggerConfetti();
-                    showToast(`🎁 成功兌換「${item.name}」！已放入你的閱讀護照。`);
+                    if (item.id === 'avatar_dragon') {
+                        showToast('🐲 3D 噴火龍小雷已加入！快回 3D 探險地圖看看天空！');
+                    } else {
+                        showToast(`🎁 成功兌換「${item.name}」！`);
+                    }
                 }
             );
         }
@@ -1337,14 +2287,14 @@
             appState.avatar = av;
             saveState();
             renderPassport();
-            showToast(`更換了探險夥伴 ${av}！`);
+            showToast(`已切換探險夥伴為 ${av}！`);
         }
 
         function selectFrame(fr) {
             appState.activeFrame = fr;
             saveState();
             renderPassport();
-            showToast('已裝備新的頭像外框！');
+            showToast('已裝備新的頭像光環外框！');
         }
 
         function updateStudentName(newName) {
@@ -1352,46 +2302,40 @@
             if (trimmed) {
                 appState.name = trimmed;
                 saveState();
-                showToast(`探險家名稱已更新為「${trimmed}」！`);
+                showToast(`探險家暱稱已更新為「${trimmed}」！`);
             }
         }
 
-        // --- 8. 徽章自動檢查系統 ---
         function checkBadges() {
-            const newBadges = [];
-            const addBadge = (id) => {
+            const newlyUnlocked = [];
+            const unlock = (id) => {
                 if (!appState.unlockedBadges.includes(id)) {
                     appState.unlockedBadges.push(id);
-                    const bObj = BADGES.find(b => b.id === id);
-                    if (bObj) newBadges.push(bObj);
+                    const b = BADGES.find(x => x.id === id);
+                    if (b) newlyUnlocked.push(b);
                 }
             };
 
-            if (appState.completedBooks.length >= 1) addBadge('badge_first');
-            if (appState.completedBooks.length >= BOOKS.length) addBadge('badge_master');
-            if (appState.reflections.length >= 1) addBadge('badge_writer');
-            if (appState.totalEarnedEnergy >= 200) addBadge('badge_collector');
+            if (appState.completedBooks.length >= 1) unlock('badge_first');
+            if (appState.completedBooks.length >= BOOKS.length) unlock('badge_master');
+            if (appState.reflections.length >= 1) unlock('badge_writer');
+            if (appState.totalEarnedEnergy >= 200) unlock('badge_collector');
 
-            // 檢查各島嶼是否全部完成
             ISLANDS.forEach(island => {
-                const islandBookIds = BOOKS.filter(b => b.islandId === island.id).map(b => b.id);
-                const allDone = islandBookIds.every(id => appState.completedBooks.includes(id));
-                if (allDone) addBadge(island.badgeId);
+                const ids = BOOKS.filter(b => b.islandId === island.id).map(b => b.id);
+                if (ids.every(id => appState.completedBooks.includes(id))) unlock(island.badgeId);
             });
 
-            newBadges.forEach(b => {
-                setTimeout(() => {
-                    showToast(`🏅 解鎖榮譽徽章：【${b.name}】！`);
-                }, 600);
+            newlyUnlocked.forEach(b => {
+                setTimeout(() => showToast(`🏅 解鎖 3D 榮譽徽章：【${b.name}】！`), 500);
             });
         }
 
-        // --- 9. 輔助工具 (五彩紙屑特效、Toast 提示、XSS 防護、重置展示) ---
         function triggerConfetti() {
             if (typeof confetti === 'function') {
                 confetti({
-                    particleCount: 80,
-                    spread: 70,
+                    particleCount: 85,
+                    spread: 75,
                     origin: { y: 0.6 },
                     colors: ['#FBBF24', '#34D399', '#38BDF8', '#FB7185', '#A78BFA']
                 });
@@ -1401,47 +2345,46 @@
         function showToast(msg) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = 'bg-slate-800 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.className = 'bg-slate-900/95 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
             toast.innerHTML = `<span>${msg}</span>`;
             container.appendChild(toast);
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3400);
         }
 
         function confirmResetDemo() {
             showConfirmModal(
                 '🔄',
-                '重置探險進度？',
-                '這將會清除目前的闖關紀錄、點數與兌換獎品，恢復成初始狀態（適合重新展示）。',
+                '重置 3D 探險進度？',
+                '這會將所有已點亮的 3D 燈塔、能量與兌換紀錄恢復為初始狀態，方便重新測試體驗。',
                 () => {
-                    localStorage.removeItem('book_adventure_island_v1');
+                    localStorage.removeItem(STORAGE_KEY);
                     appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
                     saveState();
                     switchTab('map');
-                    showToast('已重置為初始探險狀態！');
+                    flyToIsland('overview');
+                    showToast('已重置所有 3D 島嶼與燈塔狀態！');
                 }
             );
         }
 
         function escapeHTML(str) {
-            return str.replace(/[&<>"']/g, match => ({
+            return String(str).replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[match]));
+            }[m]));
         }
 
-        // --- 10. 網頁啟動初始化 ---
-        window.addEventListener('DOMContentLoaded', () => {
+        // 啟動初始化（確保 window.onload 後啟動 Three.js 動畫迴圈）
+        window.onload = function () {
             checkBadges();
             updateHeaderUI();
             renderIslandsMap();
-        });
+            init3DWorld();
+        };
     </script>
 </body>
 </html>
