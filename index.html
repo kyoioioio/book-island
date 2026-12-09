@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>布可探險島 3D | 兒童遊戲化閱讀挑戰平台</title>
+    <title>布可探險島 3D | 雲端登入與互動繪本閱讀挑戰平台</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans TC & Fredoka -->
@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <!-- Three.js & OrbitControls (r128 CDN, 穩定支援 GitHub Pages) -->
+    <!-- Three.js & OrbitControls (r128 CDN，穩定支援 GitHub Pages) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <!-- Canvas Confetti for celebrations -->
@@ -26,28 +26,10 @@
                         sans: ['"Noto Sans TC"', 'sans-serif'],
                         display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
                     },
-                    colors: {
-                        brand: {
-                            sky: '#E0F2FE',
-                            ocean: '#0284C7',
-                            sun: '#FBBF24',
-                            sunDark: '#D97706',
-                            grass: '#34D399',
-                            grassDark: '#059669',
-                            coral: '#FB7185',
-                            purple: '#8B5CF6',
-                            cream: '#FFFBEB'
-                        }
-                    },
                     animation: {
-                        'float': 'float 4s ease-in-out infinite',
                         'pulse-glow': 'pulseGlow 2s infinite',
                     },
                     keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-8px)' },
-                        },
                         pulseGlow: {
                             '0%, 100%': { boxShadow: '0 0 0 0 rgba(251, 191, 36, 0.7)' },
                             '50%': { boxShadow: '0 0 0 12px rgba(251, 191, 36, 0)' },
@@ -81,23 +63,23 @@
 
         /* 玻璃擬態懸浮介面 */
         .glass-hud {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 2px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.16);
         }
 
         /* 3D 場景容器 */
         #world-3d-wrapper {
             position: relative;
             width: 100%;
-            height: 68vh;
-            min-height: 480px;
+            height: 67vh;
+            min-height: 470px;
             max-height: 740px;
             border-radius: 28px;
             overflow: hidden;
-            box-shadow: 0 20px 45px -12px rgba(2, 132, 199, 0.3), inset 0 0 0 4px rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 45px -12px rgba(2, 132, 199, 0.3), inset 0 0 0 4px rgba(255, 255, 255, 0.85);
             background: radial-gradient(circle at 50% 25%, #7DD3FC 0%, #0284C7 100%);
         }
         #three-canvas {
@@ -112,9 +94,7 @@
         }
 
         /* CSS 3D 立體翻轉書封特效 */
-        .book-3d-scene {
-            perspective: 1100px;
-        }
+        .book-3d-scene { perspective: 1100px; }
         .book-3d-card {
             transform-style: preserve-3d;
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
@@ -129,7 +109,6 @@
             box-shadow: -10px 12px 22px rgba(15, 23, 42, 0.22), inset 5px 0 10px rgba(255,255,255,0.45), inset -2px 0 5px rgba(0,0,0,0.2);
             overflow: hidden;
         }
-        /* 書背溝槽 */
         .book-cover-3d::before {
             content: '';
             position: absolute;
@@ -140,7 +119,6 @@
             background: linear-gradient(90deg, rgba(0,0,0,0.22), rgba(255,255,255,0.35));
             z-index: 2;
         }
-        /* 書頁側面厚度與光澤掃過 */
         .book-cover-3d::after {
             content: '';
             position: absolute;
@@ -154,7 +132,7 @@
             transform: translateX(120%);
         }
 
-        /* 3D 榮譽徽章立體金屬質感 */
+        /* 3D 榮譽徽章金屬質感 */
         .badge-3d {
             transform-style: preserve-3d;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -169,29 +147,18 @@
         }
 
         /* 頭像外框特效 */
-        .frame-default { border: 4px solid #FBBF24; }
+        .frame-default { border: 3px solid #7DD3FC; }
         .frame-royal { border: 4px solid #F59E0B; box-shadow: 0 0 16px #FBBF24, inset 0 0 8px #FDE68A; }
-        .frame-galaxy { border: 4px solid #8B5CF6; box-shadow: 0 0 16px #C084FC, inset 0 0 8px #DDD6FE; }
 
-        /* 3D 懸浮標籤提示 */
-        #island-tooltip {
-            pointer-events: none;
-            transition: opacity 0.15s ease, transform 0.15s ease;
-        }
-
-        /* 互動式立體繪本紙張質感與 3D 翻頁動畫 */
+        /* 互動式立體繪本紙張與翻頁過場 */
         .storybook-paper {
             background: linear-gradient(135deg, #FFFDF7 0%, #FEF9E7 100%);
             box-shadow: inset 0 0 30px rgba(245, 158, 11, 0.08), 0 12px 28px -6px rgba(120, 53, 15, 0.14);
             border: 2px solid #FDE68A;
             transform-style: preserve-3d;
         }
-        .page-flip-next {
-            animation: flipNext 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .page-flip-prev {
-            animation: flipPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-        }
+        .page-flip-next { animation: flipNext 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+        .page-flip-prev { animation: flipPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
         @keyframes flipNext {
             0% { opacity: 0.3; transform: perspective(1100px) rotateY(22deg) translateX(18px) scale(0.98); }
             100% { opacity: 1; transform: perspective(1100px) rotateY(0deg) translateX(0) scale(1); }
@@ -217,7 +184,11 @@
             50% { transform: scaleY(1.15); }
         }
 
-        /* 自訂捲軸 */
+        #island-tooltip {
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+        }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #E0F2FE; border-radius: 10px; }
         ::-webkit-scrollbar-thumb { background: #38BDF8; border-radius: 10px; }
@@ -226,6 +197,131 @@
 </head>
 <body class="text-slate-800 antialiased selection:bg-amber-200">
 
+    <!-- ==================== 全螢幕「探險家通行證登入」覆蓋視窗 ==================== -->
+    <div id="login-overlay" class="fixed inset-0 z-50 bg-sky-950/45 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white/95 rounded-[32px] max-w-md w-full p-6 sm:p-8 shadow-2xl border-4 border-amber-300 relative my-auto">
+            <!-- 右上角雲端資料庫網址設定齒輪 -->
+            <button onclick="openGasConfigModal()" class="absolute top-5 right-5 w-10 h-10 rounded-2xl bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 flex items-center justify-center transition shadow-sm" title="設定 Google 試算表雲端資料庫網址">
+                <i class="ph-fill ph-gear-six text-xl"></i>
+            </button>
+
+            <!-- 標題與探險島徽章 -->
+            <div class="text-center mb-5">
+                <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg transform -rotate-3 mb-3">
+                    <i class="ph-fill ph-compass text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-black text-sky-950 tracking-tight">探險家通行證登入</h2>
+                <p class="text-xs font-bold text-slate-500 mt-1">登入帳號密碼，自動載入你的 3D 島嶼燈塔與能量進度！</p>
+
+                <!-- 雲端連線模式狀態標籤 -->
+                <div id="login-mode-badge" onclick="openGasConfigModal()" class="cursor-pointer inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 hover:brightness-95 transition">
+                    <span>🟡 單機展示模式（點齒輪可連結 Google 試算表）</span>
+                </div>
+            </div>
+
+            <!-- 登入表單 -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">請輸入Open Id 帳號 (Username)</label>
+                    <div class="relative">
+                        <i class="ph-bold ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="請輸入open id 帳號 (例如 s101)" class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm font-bold text-slate-800 bg-slate-50/70 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">請輸入Open ID密碼 (Password)</label>
+                    <div class="relative">
+                        <i class="ph-bold ph-lock-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="請輸入open id密碼" class="w-full pl-10 pr-11 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm font-bold text-slate-800 bg-slate-50/70 focus:bg-white transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" title="顯示/隱藏密碼">
+                            <i id="pwd-eye-icon" class="ph-bold ph-eye text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center gap-2 font-bold text-slate-600 cursor-pointer select-none">
+                        <input type="checkbox" id="login-remember" checked class="w-4 h-4 accent-sky-600 rounded">
+                        <span>記住我的登入狀態</span>
+                    </label>
+                    <button type="button" onclick="openGasConfigModal()" class="font-bold text-sky-600 hover:underline flex items-center gap-1">
+                        <i class="ph-bold ph-cloud-arrow-up"></i> 雲端設定
+                    </button>
+                </div>
+
+                <div id="login-error-box" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
+                    <i class="ph-fill ph-warning-circle text-lg shrink-0"></i>
+                    <span id="login-error-text">帳號或密碼錯誤</span>
+                </div>
+
+                <button type="submit" id="login-submit-btn" class="w-full btn-3d bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black py-3.5 rounded-2xl text-base flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-rocket-launch text-xl"></i> 登入並登陸 3D 探險島！
+                </button>
+            </form>
+
+            <!-- 單機展示模式專用：一鍵體驗不同學生的歷史紀錄切換 -->
+            <div id="demo-accounts-panel" class="mt-5 pt-4 border-t border-slate-200/80">
+                <div class="text-[11px] font-black text-slate-500 mb-2 flex items-center justify-between">
+                    <span>🧪 快速體驗測試帳號（一鍵帶入不同進度）：</span>
+                    <span class="text-slate-400">密碼皆 1234</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="fillDemoAccount('s101', '1234')" class="p-2.5 rounded-2xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-left transition">
+                        <div class="text-xs font-black text-amber-950 flex items-center gap-1">🐲 陳小安 <span class="text-[10px] bg-amber-200 px-1.5 rounded">s101</span></div>
+                        <div class="text-[10px] font-bold text-amber-800 mt-0.5">三年一班 1號 (已點亮3燈塔+小火龍)</div>
+                    </button>
+                    <button type="button" onclick="fillDemoAccount('s102', '1234')" class="p-2.5 rounded-2xl border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-left transition">
+                        <div class="text-xs font-black text-sky-950 flex items-center gap-1">🦊 林小宇 <span class="text-[10px] bg-sky-200 px-1.5 rounded">s102</span></div>
+                        <div class="text-[10px] font-bold text-sky-800 mt-0.5">三年一班 2號 (全新見習小水手)</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ⚙️ Google 試算表雲端資料庫網址設定彈窗 ==================== -->
+    <div id="gas-config-modal" class="fixed inset-0 z-[60] hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border-4 border-sky-300 relative space-y-4">
+            <button onclick="closeGasConfigModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <i class="ph-bold ph-x text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">
+                    <i class="ph-fill ph-google-drive-logo"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-black text-slate-800">⚙️ 雲端資料庫網址設定 (Google 試算表)</h3>
+                    <p class="text-xs text-slate-500">貼上 Google Apps Script 部署後的網頁應用程式網址</p>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-black text-slate-700">Google Apps Script Web App URL (`/exec` 結尾)：</label>
+                <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-xs font-mono text-slate-700">
+            </div>
+
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-900 space-y-1.5 leading-relaxed">
+                <div class="font-black flex items-center gap-1"><i class="ph-fill ph-lightbulb text-amber-500 text-base"></i> 老師跨電腦部署小秘訣：</div>
+                <p>1. 在此貼上網址並按儲存，即可在這台電腦直接連線測試 Google 試算表登入與自動存檔。</p>
+                <p>2. 確認連線成功後，只要把該網址貼入 <code>index.html</code> 程式碼最上方的 <code>DEFAULT_GAS_API_URL = "..."</code> 再上傳 GitHub，<strong>全班學生在家用任何平板或電腦打開網址都能直接跨裝置登入同步！</strong>（留空則自動切換回單機展示模式）</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="clearGasUrlConfig()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+                    清除網址（切回單機展示）
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeGasConfigModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">取消</button>
+                    <button type="button" onclick="saveGasUrlConfig()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-5 py-2.5 rounded-xl text-xs flex items-center gap-1.5">
+                        <i class="ph-bold ph-check"></i> 儲存並套用連線
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== 頂部探險家玻璃擬態 HUD 狀態列 ==================== -->
     <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3">
         <div class="max-w-7xl mx-auto glass-hud rounded-3xl px-4 sm:px-6 py-3">
@@ -233,38 +329,40 @@
                 
                 <!-- 平台 3D Logo -->
                 <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('map')">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg transform -rotate-3 group-hover:rotate-3 transition">
-                        <i class="ph-fill ph-globe-hemisphere-east text-3xl"></i>
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg transform -rotate-3 group-hover:rotate-3 transition">
+                        <i class="ph-fill ph-globe-hemisphere-east text-2xl sm:text-3xl"></i>
                     </div>
                     <div>
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-sky-950 flex items-center gap-1.5">
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-sky-950 flex items-center gap-1.5">
                             布可探險島
-                            <span class="text-xs font-black bg-gradient-to-r from-sky-500 to-indigo-500 text-white px-2.5 py-0.5 rounded-full shadow-sm">3D 世界</span>
+                            <span class="text-[11px] font-black bg-gradient-to-r from-sky-500 to-indigo-500 text-white px-2 py-0.5 rounded-full shadow-sm">3D 雲端版</span>
                         </h1>
-                        <p class="text-xs text-slate-500 hidden sm:block">自由旋轉 3D 島嶼・閱讀闖關・點亮黃金知識燈塔！</p>
+                        <p class="text-xs text-slate-500 hidden md:block">閱讀繪本・闖關測驗・點亮屬於你的 3D 黃金知識燈塔！</p>
                     </div>
                 </div>
 
-                <!-- 學生探險家即時 HUD 面板 -->
-                <div class="flex items-center gap-2.5 sm:gap-4 bg-sky-50/90 px-3 sm:px-4 py-2 rounded-2xl border-2 border-sky-200/80 shadow-inner">
+                <!-- 學生探險家即時 HUD 面板 (班級・座號・姓名 + 雲端同步狀態 + 登出) -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-sky-50/90 px-3 sm:px-4 py-2 rounded-2xl border-2 border-sky-200/80 shadow-inner">
                     <!-- 頭像、外框與 3D 噴火龍陪伴徽記 -->
                     <div class="flex items-center gap-2.5">
                         <div class="relative">
-                            <div id="header-avatar-box" class="w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl frame-default relative cursor-pointer transition hover:scale-105" onclick="switchTab('passport')" title="點擊查看閱讀護照">
+                            <div id="header-avatar-box" class="w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl frame-default relative cursor-pointer transition hover:scale-105" onclick="switchTab('passport')" title="點擊更換頭像或查看護照">
                                 <span id="header-avatar">🦊</span>
                                 <span id="header-level-badge" class="absolute -bottom-1 -right-1 bg-sky-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full border border-white">Lv.1</span>
                             </div>
-                            <!-- 若已解鎖噴火龍夥伴，顯示迷你漂浮龍標誌 -->
                             <span id="hud-dragon-pet" class="hidden absolute -top-2 -left-2 text-base animate-bounce" title="3D 噴火龍小雷陪伴中！">🐲</span>
                         </div>
-                        <div class="hidden md:block">
-                            <div class="flex items-center gap-1.5">
-                                <span id="header-name" class="font-black text-sm text-slate-800">小探險家</span>
-                                <span id="header-rank" class="text-[11px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">見習小水手</span>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span id="header-student-identity" class="font-black text-xs sm:text-sm text-slate-800">三年一班 1號 陳小安</span>
+                                <span id="header-rank" class="text-[10px] sm:text-[11px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">見習小水手</span>
                             </div>
                             <!-- 經驗值進度條 -->
-                            <div class="w-32 h-2 bg-sky-200 rounded-full mt-1.5 overflow-hidden">
-                                <div id="header-xp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width: 20%"></div>
+                            <div class="flex items-center gap-2 mt-1">
+                                <div class="w-24 sm:w-28 h-2 bg-sky-200 rounded-full overflow-hidden">
+                                    <div id="header-xp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width: 20%"></div>
+                                </div>
+                                <span id="header-exp-text" class="text-[10px] font-black text-slate-500 font-display">0 EXP</span>
                             </div>
                         </div>
                     </div>
@@ -272,22 +370,34 @@
                     <div class="h-8 w-0.5 bg-sky-200 hidden sm:block"></div>
 
                     <!-- 已點亮燈塔數 -->
-                    <div class="flex items-center gap-1.5 bg-sky-100/80 px-2.5 py-1.5 rounded-xl border border-sky-300" title="已點亮的 3D 知識燈塔數量">
+                    <div class="flex items-center gap-1.5 bg-sky-100/80 px-2.5 py-1.5 rounded-xl border border-sky-300" title="已點亮的 3D 知識燈塔">
                         <i class="ph-fill ph-lighthouse text-sky-600 text-lg"></i>
                         <div>
                             <div class="text-[10px] font-bold text-sky-800 leading-none">點亮燈塔</div>
-                            <div id="header-lighthouses" class="text-sm sm:text-base font-black text-sky-700 leading-tight font-display">0/8</div>
+                            <div id="header-lighthouses" class="text-sm font-black text-sky-700 leading-tight font-display">0/8</div>
                         </div>
                     </div>
 
-                    <!-- 布可能量 (點數) -->
-                    <div class="flex items-center gap-1.5 bg-amber-100/90 px-3 py-1.5 rounded-xl border border-amber-300">
-                        <i class="ph-fill ph-lightning text-amber-500 text-xl animate-pulse"></i>
+                    <!-- 布可能量 -->
+                    <div class="flex items-center gap-1.5 bg-amber-100/90 px-2.5 py-1.5 rounded-xl border border-amber-300">
+                        <i class="ph-fill ph-lightning text-amber-500 text-lg animate-pulse"></i>
                         <div>
                             <div class="text-[10px] font-bold text-amber-800 leading-none">布可能量</div>
-                            <div id="header-energy" class="text-base sm:text-lg font-black text-amber-600 leading-tight font-display">0</div>
+                            <div id="header-energy" class="text-sm sm:text-base font-black text-amber-600 leading-tight font-display">0</div>
                         </div>
                     </div>
+
+                    <!-- ☁️ 雲端同步狀態徽章（點擊可手動立即同步） -->
+                    <button id="cloud-sync-badge" onclick="manualCloudSync()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 hover:brightness-95 transition" title="點擊立即同步進度至雲端">
+                        <span id="cloud-sync-icon">☁️</span>
+                        <span id="cloud-sync-text" class="hidden md:inline">雲端已同步</span>
+                    </button>
+
+                    <!-- 登出按鈕 -->
+                    <button onclick="logoutStudent()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-black bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition" title="登出並切換其他學生帳號">
+                        <i class="ph-bold ph-sign-out text-sm"></i>
+                        <span class="hidden sm:inline">登出</span>
+                    </button>
                 </div>
             </div>
 
@@ -314,25 +424,23 @@
 
         <!-- ==================== 1. 3D 互動探險世界地圖 ==================== -->
         <section id="view-map" class="space-y-5">
-            
-            <!-- Three.js 3D WebGL 畫布與懸浮控制層 -->
             <div id="world-3d-wrapper">
                 <canvas id="three-canvas"></canvas>
 
-                <!-- 左上：操作提示與寫心得快捷鈕 -->
+                <!-- 左上與右上：操作提示與寫心得快捷鈕 -->
                 <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                     <div class="glass-hud px-3.5 py-2 rounded-2xl text-xs font-bold text-sky-950 flex items-center gap-2 pointer-events-auto">
                         <i class="ph-fill ph-hand-pointing text-sky-600 text-lg"></i>
-                        <span>拖曳旋轉・滾輪縮放・<strong>點擊 3D 島嶼或燈塔</strong>直接闖關！</span>
+                        <span>拖曳旋轉・滾輪縮放・<strong>點擊 3D 島嶼或燈塔</strong>閱讀繪本闖關！</span>
                     </div>
 
                     <button onclick="openReflectionModal()" class="pointer-events-auto btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-4 py-2 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm">
-                        <i class="ph-fill ph-pencil-simple-line text-lg"></i> 閱讀心得日誌 (+30⚡)
+                        <i class="ph-fill ph-pencil-simple-line text-lg"></i> 撰寫閱讀心得 (+20⚡)
                     </button>
                 </div>
 
                 <!-- 滑鼠指到 3D 物件時的即時懸浮標籤 -->
-                <div id="island-tooltip" class="opacity-0 fixed z-50 bg-slate-900/90 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border border-white/20">
+                <div id="island-tooltip" class="opacity-0 fixed z-40 bg-slate-900/90 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border border-white/20">
                     點擊開始挑戰
                 </div>
 
@@ -340,7 +448,7 @@
                 <div class="absolute bottom-4 left-3 right-3 flex justify-center pointer-events-none">
                     <div class="glass-hud p-2 rounded-2xl flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pointer-events-auto">
                         <button onclick="flyToIsland('overview')" id="cam-overview" class="cam-btn bg-sky-600 text-white px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition shadow-sm">
-                            <i class="ph-fill ph-compass"></i> 全景俯瞰
+                            <i class="ph-fill ph-compass"></i> 全島總覽
                         </button>
                         <button onclick="flyToIsland('forest')" id="cam-forest" class="cam-btn bg-white/90 hover:bg-emerald-50 text-emerald-800 px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition border border-emerald-200">
                             🌲 奇幻森林島
@@ -349,7 +457,7 @@
                             🚀 科學太空站
                         </button>
                         <button onclick="flyToIsland('history')" id="cam-history" class="cam-btn bg-white/90 hover:bg-amber-50 text-amber-800 px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition border border-amber-200">
-                            🏯 歷史時光機 (安平古堡)
+                            🏯 歷史時光機(安平古堡)
                         </button>
                         <button onclick="flyToIsland('picturebook')" id="cam-picturebook" class="cam-btn bg-white/90 hover:bg-rose-50 text-rose-800 px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition border border-rose-200">
                             🍄 繪本魔法屋
@@ -357,7 +465,7 @@
                     </div>
                 </div>
 
-                <!-- 選中島嶼時彈出的「島嶼燈塔任務快速面板」 -->
+                <!-- 右側選中島嶼時彈出的「島嶼燈塔任務快速面板」 -->
                 <div id="selected-island-drawer" class="hidden absolute top-16 right-4 w-80 max-w-[calc(100%-2rem)] glass-hud rounded-3xl p-4 shadow-2xl border-2 border-white z-20">
                     <div class="flex items-center justify-between mb-2">
                         <h3 id="drawer-island-name" class="font-black text-base text-slate-800">奇幻森林島</h3>
@@ -365,21 +473,19 @@
                             <i class="ph-bold ph-x text-xs"></i>
                         </button>
                     </div>
-                    <p id="drawer-island-sub" class="text-xs text-slate-500 mb-3">點擊下方燈塔書籍開始閱讀挑戰：</p>
+                    <p id="drawer-island-sub" class="text-xs text-slate-500 mb-3">點擊下方燈塔書籍開始閱讀繪本與闖關：</p>
                     <div id="drawer-books-list" class="space-y-2"></div>
                 </div>
             </div>
 
-            <!-- 下方輔助：四大島嶼任務總覽卡片（方便手機或快速點選） -->
+            <!-- 四大島嶼任務總覽清單 -->
             <div class="flex items-center justify-between pt-2">
                 <h2 class="text-lg sm:text-xl font-black text-sky-950 flex items-center gap-2">
                     <i class="ph-fill ph-lighthouse text-amber-500 text-2xl"></i> 四大島嶼知識燈塔清單
                 </h2>
-                <span class="text-xs font-bold text-slate-500">點選任務也會同步移動 3D 鏡頭喔！</span>
+                <span class="text-xs font-bold text-slate-500">點擊任一書本即可開啟 4 頁互動有聲繪本！</span>
             </div>
-            <div id="islands-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- 由 JavaScript 動態渲染四大主題島嶼與燈塔狀態 -->
-            </div>
+            <div id="islands-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
         </section>
 
         <!-- ==================== 2. 3D 分級書香圖書館 ==================== -->
@@ -389,22 +495,18 @@
                     <h2 class="text-2xl font-black text-slate-800 flex items-center gap-2">
                         <i class="ph-fill ph-book-open-text text-emerald-500 text-3xl"></i> 3D 分級書香圖書館
                     </h2>
-                    <p class="text-slate-500 text-sm mt-1">將滑鼠移到書本上可欣賞 3D 立體書封光澤！挑選適合你年級的好書立即闖關。</p>
+                    <p class="text-slate-500 text-sm mt-1">全部 8 本精選繪本皆支援線上翻頁閱讀與台灣繁體中文語音朗讀，讀完通過測驗可獲得 +50 布可能量！</p>
                 </div>
                 
-                <!-- 年級篩選器 -->
                 <div class="flex flex-wrap gap-2" id="grade-filters">
-                    <button onclick="filterBooks('all')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-emerald-500 text-white shadow-sm">全部書單</button>
+                    <button onclick="filterBooks('all')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-emerald-500 text-white shadow-sm">全部書單 (8)</button>
                     <button onclick="filterBooks('低年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-white text-slate-600 hover:bg-emerald-50">🌱 低年級</button>
                     <button onclick="filterBooks('中年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-white text-slate-600 hover:bg-emerald-50">🌿 中年級</button>
                     <button onclick="filterBooks('高年級')" class="grade-btn px-4 py-2 rounded-xl text-sm font-black bg-white text-slate-600 hover:bg-emerald-50">🌳 高年級</button>
                 </div>
             </div>
 
-            <!-- CSS 3D 書籍列表網格 -->
-            <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- 由 JS 動態渲染 CSS 3D 立體書封卡片 -->
-            </div>
+            <div id="library-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </section>
 
         <!-- ==================== 3. 獎勵兌換所 ==================== -->
@@ -414,7 +516,7 @@
                     <h2 class="text-2xl sm:text-3xl font-black flex items-center gap-2">
                         <i class="ph-fill ph-gift text-3xl"></i> 布可獎勵兌換所
                     </h2>
-                    <p class="text-amber-950/90 font-bold text-sm mt-1">用閱讀賺取的「布可能量」兌換黃金頭像框、<strong>會在 3D 天空飛行的噴火龍夥伴</strong>與實體獎勵券！</p>
+                    <p class="text-amber-950/90 font-bold text-sm mt-1">兌換紀錄會即時同步至老師的雲端試算表！可兌換黃金榮耀頭像框、<strong>3D 天空噴火龍夥伴</strong>與實體獎勵券。</p>
                 </div>
                 <div class="bg-white/95 backdrop-blur px-5 py-3 rounded-2xl shadow-sm flex items-center gap-3 shrink-0">
                     <i class="ph-fill ph-lightning text-amber-500 text-3xl"></i>
@@ -425,9 +527,7 @@
                 </div>
             </div>
 
-            <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- 由 JS 動態渲染 -->
-            </div>
+            <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </section>
 
         <!-- ==================== 4. 閱讀護照與 3D 榮譽徽章牆 ==================== -->
@@ -436,29 +536,33 @@
                 
                 <!-- 左側：探險家個人檔案與裝扮設定 -->
                 <div class="glass-hud rounded-3xl p-6 space-y-5">
-                    <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                        <i class="ph-fill ph-user-circle text-sky-500 text-2xl"></i> 探險家檔案
-                    </h3>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
+                            <i class="ph-fill ph-identification-badge text-sky-500 text-2xl"></i> 探險家通行證
+                        </h3>
+                        <span id="passport-username-tag" class="text-xs font-mono font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">ID: s101</span>
+                    </div>
                     
                     <div class="flex flex-col items-center text-center p-5 bg-sky-50/80 rounded-2xl border border-sky-100">
                         <div id="passport-avatar-box" class="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center text-5xl frame-default mb-3 shadow-md">
                             <span id="passport-avatar">🦊</span>
                         </div>
-                        <input type="text" id="student-name-input" value="小探險家" maxlength="10" onchange="updateStudentName(this.value)" class="text-center font-black text-lg text-slate-800 bg-white border border-sky-200 rounded-xl px-3 py-1 w-44 focus:outline-none focus:ring-2 focus:ring-sky-400" title="點擊修改暱稱">
+                        <div id="passport-class-seat" class="text-xs font-black text-sky-700 bg-sky-100 px-3 py-0.5 rounded-full mb-1">三年一班・1號</div>
+                        <div id="passport-student-name" class="font-black text-xl text-slate-800">陳小安</div>
                         <span id="passport-rank" class="mt-2 text-xs font-black bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Lv.1 見習小水手</span>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-2">更換探險夥伴頭像：</label>
+                        <label class="block text-xs font-bold text-slate-500 mb-2">更換探險夥伴頭像（自動雲端存檔）：</label>
                         <div class="grid grid-cols-5 gap-2" id="avatar-selector"></div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-slate-500 mb-2">裝備頭像外框（可於兌換所解鎖）：</label>
-                        <div class="grid grid-cols-2 gap-2" id="frame-selector"></div>
+                    <div class="space-y-2 pt-1">
+                        <label class="block text-xs font-bold text-slate-500">已解鎖特殊裝備開關：</label>
+                        <div id="special-equips-box" class="space-y-2"></div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/60 text-center">
+                    <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-200/60 text-center">
                         <div class="bg-white p-2.5 rounded-xl border border-slate-100">
                             <div id="stat-books" class="text-xl font-black text-sky-600 font-display">0</div>
                             <div class="text-[11px] font-bold text-slate-500">點亮燈塔</div>
@@ -473,26 +577,25 @@
                         </div>
                     </div>
 
-                    <div class="pt-4 border-t border-slate-200/60 flex justify-between items-center">
-                        <span class="text-xs text-slate-400">LocalStorage 自動儲存</span>
-                        <button onclick="confirmResetDemo()" class="text-xs font-bold text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition">
-                            <i class="ph-bold ph-arrow-counter-clockwise"></i> 重置測試進度
+                    <div class="pt-3 border-t border-slate-200/60 flex justify-between items-center">
+                        <button onclick="openGasConfigModal()" class="text-xs font-bold text-sky-600 hover:underline flex items-center gap-1">
+                            <i class="ph-bold ph-gear-six"></i> 雲端網址設定
+                        </button>
+                        <button onclick="logoutStudent()" class="text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                            <i class="ph-bold ph-sign-out"></i> 切換帳號 / 登出
                         </button>
                     </div>
                 </div>
 
-                <!-- 右側：3D 立體榮譽徽章牆、兌換券與閱讀心得日誌 -->
+                <!-- 右側：榮譽金屬徽章牆、獎勵券背包與歷史閱讀心得日誌 -->
                 <div class="lg:col-span-2 space-y-6">
-                    
-                    <!-- 3D 榮譽徽章牆 -->
                     <div class="glass-hud rounded-3xl p-6">
                         <h3 class="text-xl font-black text-slate-800 flex items-center gap-2 mb-4">
-                            <i class="ph-fill ph-medal text-amber-500 text-2xl"></i> 3D 榮譽探險徽章牆
+                            <i class="ph-fill ph-medal text-amber-500 text-2xl"></i> 榮譽金屬徽章牆
                         </h3>
                         <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4" style="perspective: 900px;"></div>
                     </div>
 
-                    <!-- 我的獎勵兌換券 -->
                     <div class="glass-hud rounded-3xl p-6">
                         <h3 class="text-xl font-black text-slate-800 flex items-center gap-2 mb-4">
                             <i class="ph-fill ph-ticket text-purple-500 text-2xl"></i> 我的獎勵兌換券背包
@@ -500,38 +603,24 @@
                         <div id="my-coupons-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     </div>
 
-                    <!-- 內建閱讀心得日誌輸入與紀錄區 -->
                     <div class="glass-hud rounded-3xl p-6 space-y-4">
                         <div class="flex items-center justify-between">
                             <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
-                                <i class="ph-fill ph-notebook text-emerald-500 text-2xl"></i> 閱讀心得日誌
+                                <i class="ph-fill ph-notebook text-emerald-500 text-2xl"></i> 個人歷史閱讀心得日誌
                             </h3>
-                            <span class="text-xs font-black text-amber-600 bg-amber-100 px-3 py-1 rounded-full">每篇獎勵 +30 ⚡</span>
+                            <button onclick="openReflectionModal()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-black px-3.5 py-2 rounded-xl flex items-center gap-1">
+                                <i class="ph-bold ph-plus"></i> 新增心得 (+20⚡)
+                            </button>
                         </div>
-
-                        <!-- 直接內建快速輸入表單 -->
-                        <form onsubmit="submitInlineReflection(event)" class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <input type="text" id="inline-ref-title" required placeholder="輸入讀完的書名..." class="sm:col-span-1 px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm font-bold focus:outline-none focus:border-emerald-500">
-                                <input type="text" id="inline-ref-content" required minlength="10" placeholder="寫下至少 10 個字的讀後心得或最喜歡的情節..." class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-sm focus:outline-none focus:border-emerald-500">
-                            </div>
-                            <div class="flex justify-end">
-                                <button type="submit" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-5 py-2 rounded-xl text-xs flex items-center gap-1.5">
-                                    <i class="ph-fill ph-paper-plane-tilt"></i> 儲存心得並領取 +30 能量
-                                </button>
-                            </div>
-                        </form>
-
                         <div id="reflection-logs-list" class="space-y-3 pt-1"></div>
                     </div>
-
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- ==================== 互動測驗視窗 (Quiz Modal) ==================== -->
+    <!-- ==================== 互動繪本閱讀器 & 三關卡測驗視窗 (Quiz & Storybook Modal) ==================== -->
     <div id="quiz-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-300 relative my-auto">
             <button onclick="closeQuizModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
@@ -547,8 +636,8 @@
                     <div class="space-y-2 text-center sm:text-left">
                         <div class="flex flex-wrap justify-center sm:justify-start gap-2">
                             <span id="modal-island-tag" class="text-xs font-bold bg-sky-100 text-sky-700 px-2.5 py-1 rounded-full">奇幻森林島</span>
-                            <span id="modal-grade-tag" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">中年級</span>
-                            <span id="modal-reward-tag" class="text-xs font-bold bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">⚡ +50 能量</span>
+                            <span id="modal-grade-tag" class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">低年級</span>
+                            <span id="modal-reward-tag" class="text-xs font-bold bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">⚡ +50 能量 & +50 EXP</span>
                         </div>
                         <h3 id="modal-book-title" class="text-2xl font-black text-slate-800">書名</h3>
                         <p id="modal-book-author" class="text-sm font-bold text-slate-500">作者</p>
@@ -559,7 +648,7 @@
                 <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
                     <i class="ph-fill ph-lighthouse text-amber-500 text-2xl shrink-0"></i>
                     <p class="text-xs sm:text-sm text-amber-900 font-medium">
-                        <strong>3D 燈塔試煉規則：</strong>可以先點「📖 開始閱讀故事」欣賞 4 頁互動繪本（支援語音朗讀），再挑戰 3 道閱讀理解關卡，答對 2 題以上即可點亮 3D 黃金旋轉光束燈塔！
+                        <strong>闖關提示：</strong>點擊「📖 開始閱讀故事」欣賞 4 頁完整繪本（所有考題線索都在故事裡，還支援「🔊 唸給我聽」喔！），答對 2 題以上即可點亮 3D 黃金燈塔並同步至雲端！
                     </p>
                 </div>
 
@@ -574,9 +663,8 @@
                 </div>
             </div>
 
-            <!-- 階段 1.5: 互動式「立體翻頁繪本閱讀器」 (Interactive Storybook Reader) -->
+            <!-- 階段 1.5: 線上互動立體翻頁繪本閱讀器 -->
             <div id="quiz-step-story" class="hidden space-y-4">
-                <!-- 繪本頂部控制工具列：語音朗讀、自動翻頁、字級調整 -->
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 rounded-2xl pr-12">
                     <div class="flex items-center gap-2">
                         <button id="tts-toggle-btn" onclick="toggleStorySpeech()" class="btn-3d bg-rose-500 hover:bg-rose-400 text-white font-black px-3.5 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1.5">
@@ -585,13 +673,12 @@
                             <span id="tts-wave" class="sound-wave hidden ml-1"><span></span><span></span><span></span></span>
                         </button>
 
-                        <label class="flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-white px-2.5 py-1.5 rounded-xl border border-amber-200 cursor-pointer select-none" title="唸完本頁後自動翻到下一頁">
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-white px-2.5 py-1.5 rounded-xl border border-amber-200 cursor-pointer select-none">
                             <input type="checkbox" id="tts-auto-next" checked class="accent-amber-500 w-3.5 h-3.5 rounded">
                             <span>自動翻頁連讀</span>
                         </label>
                     </div>
 
-                    <!-- 字級調整按鈕 -->
                     <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-xl border border-amber-200">
                         <span class="text-[11px] font-bold text-slate-400 px-1">字級</span>
                         <button onclick="changeStoryFontSize(-1)" class="w-7 h-7 rounded-lg hover:bg-amber-100 font-black text-xs text-slate-700" title="縮小字體">A-</button>
@@ -599,47 +686,41 @@
                     </div>
                 </div>
 
-                <!-- 3D 翻頁繪本內頁卡片 -->
+                <!-- 3D 翻頁繪本紙張卡片 -->
                 <div id="storybook-page-card" class="storybook-paper rounded-3xl p-5 sm:p-7 relative overflow-hidden">
                     <div class="flex items-center justify-between text-xs font-black text-amber-700 mb-3">
-                        <span id="story-chapter-tag" class="bg-amber-200/70 px-3 py-1 rounded-full">第一章</span>
+                        <span id="story-chapter-tag" class="bg-amber-200/70 px-3 py-1 rounded-full">第 1 頁</span>
                         <span id="story-page-indicator" class="bg-white/90 px-3 py-1 rounded-full border border-amber-200">第 1 / 4 頁</span>
                     </div>
 
-                    <!-- 插畫場景區 -->
+                    <!-- 大型插畫視覺區 -->
                     <div id="story-illustration-box" class="w-full py-5 px-4 mb-4 rounded-2xl bg-gradient-to-br from-sky-50 via-white to-amber-50 border border-amber-100 flex flex-col items-center justify-center text-center shadow-inner">
-                        <div id="story-page-emoji" class="text-5xl sm:text-6xl mb-1.5 drop-shadow-sm select-none">🦊✉️🌲</div>
-                        <div id="story-page-caption" class="text-xs font-bold text-amber-800/80">迷霧森林的早晨</div>
+                        <div id="story-page-emoji" class="text-5xl sm:text-6xl mb-2 drop-shadow-sm select-none">🦊✉️🌲</div>
+                        <div id="story-page-caption" class="text-xs font-bold text-amber-800/85">迷霧森林的早晨</div>
                     </div>
 
                     <!-- 故事內文區 -->
-                    <p id="story-page-text" class="text-base sm:text-lg text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]">
-                        故事內容載入中...
-                    </p>
+                    <p id="story-page-text" class="text-base sm:text-lg text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]"></p>
 
-                    <!-- 底部頁碼圓點進度 -->
+                    <!-- 底部頁碼圓點 -->
                     <div id="story-page-dots" class="flex justify-center gap-2 mt-5 pt-3 border-t border-amber-200/60"></div>
                 </div>
 
-                <!-- 繪本翻頁與前往測驗導覽列 -->
+                <!-- 繪本導覽按鈕 -->
                 <div class="flex items-center justify-between gap-3 pt-1">
                     <button id="story-prev-btn" onclick="prevStoryPage()" class="btn-3d bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-black px-4 sm:px-5 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
                         ⬅️ 上一頁
                     </button>
-
-                    <button onclick="backToBookIntro()" class="text-xs font-bold text-slate-400 hover:text-slate-600 underline hidden sm:inline">
-                        返回簡介
-                    </button>
-
+                    <button onclick="backToBookIntro()" class="text-xs font-bold text-slate-400 hover:text-slate-600 underline hidden sm:inline">返回簡介</button>
                     <button id="story-next-btn" onclick="nextStoryPage()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5">
                         下一頁 ➡️
                     </button>
                 </div>
             </div>
 
-            <!-- 階段 2: 進行三題測驗 -->
+            <!-- 階段 2: 三關卡閱讀理解測驗 -->
             <div id="quiz-step-questions" class="hidden space-y-6">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 pr-10">
                     <span class="text-sm font-black text-sky-600" id="quiz-progress-label">第 1 / 3 關</span>
                     <div class="flex gap-1.5" id="quiz-dots">
                         <span class="w-3 h-3 rounded-full bg-sky-500"></span>
@@ -654,24 +735,44 @@
 
                 <div class="flex justify-end pt-2">
                     <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-6 py-3 rounded-2xl">
-                        下一關 <i class="ph-bold ph-arrow-right"></i>
+                        下一關 ➔
                     </button>
                 </div>
             </div>
 
-            <!-- 階段 3: 測驗結果結算 -->
-            <div id="quiz-step-result" class="hidden text-center space-y-5 py-4">
-                <div id="result-icon" class="w-24 h-24 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-5xl animate-bounce">🏆</div>
+            <!-- 階段 3: 測驗結果結算 + 過關心得選填並同步雲端 -->
+            <div id="quiz-step-result" class="hidden text-center space-y-4 py-2">
+                <div id="result-icon" class="w-20 h-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-4xl animate-bounce">🗼</div>
                 <div>
-                    <h3 id="result-title" class="text-2xl sm:text-3xl font-black text-slate-800">挑戰成功！</h3>
-                    <p id="result-desc" class="text-slate-600 mt-1"></p>
+                    <h3 id="result-title" class="text-2xl font-black text-slate-800">挑戰成功！</h3>
+                    <p id="result-desc" class="text-sm text-slate-600 mt-1"></p>
                 </div>
-                <div id="result-reward-box" class="inline-flex items-center gap-3 bg-amber-100 border-2 border-amber-300 px-6 py-3 rounded-2xl">
-                    <i class="ph-fill ph-lightning text-amber-500 text-2xl"></i>
-                    <span id="result-points-earned" class="text-xl font-black text-amber-700">+50 布可能量</span>
+
+                <div id="result-reward-box" class="inline-flex items-center gap-2.5 bg-amber-100 border-2 border-amber-300 px-5 py-2.5 rounded-2xl">
+                    <i class="ph-fill ph-lightning text-amber-500 text-xl"></i>
+                    <span id="result-points-earned" class="text-base sm:text-lg font-black text-amber-700">+50 布可能量 & +50 EXP</span>
                 </div>
-                <div class="pt-3">
-                    <button onclick="closeQuizModalAndFocus()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-8 py-3 rounded-2xl">
+
+                <!-- 過關後直接填寫閱讀心得並同步至老師雲端試算表 -->
+                <div id="post-quiz-journal-box" class="text-left bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-emerald-900 flex items-center gap-1">
+                            <i class="ph-fill ph-pencil-simple-line text-emerald-600 text-base"></i> 順便寫下這本書的讀後心得（額外再領 +20 ⚡ 並傳送給老師）：
+                        </span>
+                    </div>
+                    <textarea id="post-quiz-reflection" rows="2" placeholder="寫下至少 10 個字的讀後心得或你最喜歡的角色..." class="w-full px-3.5 py-2 rounded-xl border border-emerald-200 bg-white text-xs sm:text-sm focus:outline-none focus:border-emerald-500"></textarea>
+                    <div class="flex justify-end">
+                        <button type="button" id="post-quiz-journal-btn" onclick="submitPostQuizReflection()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-4 py-2 rounded-xl text-xs flex items-center gap-1">
+                            <i class="ph-fill ph-cloud-arrow-up"></i> 儲存心得並領取 +20 能量
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex flex-wrap justify-center gap-3">
+                    <button id="retry-story-btn" onclick="startStoryReader()" class="hidden btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-5 py-3 rounded-2xl text-sm">
+                        📖 重新翻閱繪本找線索
+                    </button>
+                    <button onclick="closeQuizModalAndFocus()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-7 py-3 rounded-2xl text-sm">
                         返回 3D 島嶼欣賞燈塔光束 ✨
                     </button>
                 </div>
@@ -679,21 +780,21 @@
         </div>
     </div>
 
-    <!-- ==================== 撰寫閱讀心得彈窗 Modal ==================== -->
+    <!-- ==================== 獨立撰寫閱讀心得彈窗 Modal ==================== -->
     <div id="reflection-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-300 relative">
             <button onclick="closeReflectionModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
                 <i class="ph-bold ph-x text-lg"></i>
             </button>
             <h3 class="text-2xl font-black text-slate-800 flex items-center gap-2 mb-1">
-                <i class="ph-fill ph-pencil-simple-line text-emerald-500"></i> 閱讀心得日誌
+                <i class="ph-fill ph-pencil-simple-line text-emerald-500"></i> 撰寫閱讀心得日誌
             </h3>
-            <p class="text-xs text-slate-500 mb-4">記錄你讀完的一本好書，每篇心得可獲得 <strong class="text-amber-600">+30 布可能量</strong>！</p>
+            <p class="text-xs text-slate-500 mb-4">心得會自動同步至雲端試算表，每篇獎勵 <strong class="text-amber-600">+20 布可能量 & +20 EXP</strong>！</p>
 
             <form onsubmit="submitModalReflection(event)" class="space-y-4">
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-1">書名</label>
-                    <input type="text" id="ref-book-title" required placeholder="例如：安平古堡的紅磚秘密、小王子..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-sm font-medium">
+                    <input type="text" id="ref-book-title" required placeholder="例如：安平古堡的時光紅磚..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-400 focus:outline-none text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-1">我的讀後感（至少 10 個字）</label>
@@ -702,7 +803,7 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeReflectionModal()" class="px-4 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-100 text-sm">取消</button>
                     <button type="submit" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-6 py-2.5 rounded-xl text-sm flex items-center gap-1.5">
-                        <i class="ph-fill ph-paper-plane-tilt"></i> 儲存並領取能量
+                        <i class="ph-fill ph-cloud-arrow-up"></i> 儲存並同步雲端
                     </button>
                 </div>
             </form>
@@ -710,9 +811,9 @@
     </div>
 
     <!-- 自訂 Toast 與確認視窗 (完全不使用 alert/confirm) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="confirm-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-amber-300 text-center space-y-4">
             <div id="confirm-icon" class="text-4xl">🎁</div>
             <h4 id="confirm-title" class="text-xl font-black text-slate-800">確認兌換？</h4>
@@ -724,16 +825,32 @@
         </div>
     </div>
 
-    <!-- ==================== JavaScript 遊戲資料與 3D WebGL 引擎 ==================== -->
+    <!-- ==================== JavaScript 核心設定、雲端 API、書庫與 3D 引擎 ==================== -->
     <script>
         // =========================================================================
-        // 1. 平台核心資料庫 (四大 3D 島嶼座標、分級書單、三關卡題庫、獎勵與徽章)
+        // ★ 老師雲端資料庫設定區 (Google Apps Script Web App URL)
+        // 將部署好的 https://script.google.com/macros/s/.../exec 貼入下方雙引號中，
+        // 上傳至 GitHub Pages 後，全班所有電腦/平板打開網站都會自動連結您的 Google 試算表！
+        // =========================================================================
+        const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbwwr7Ek1KyP6B-03s2UoXx8nLoVtPYIoFjygDXhswlgquP1NiwklzhvOEXsLeeNKarhoA/exec"; // 老師可將 Google Apps Script 網頁應用程式網址貼在此處
+
+        const GAS_URL_STORAGE_KEY = 'book_island_gas_url';
+        const SESSION_STORAGE_KEY = 'book_island_saved_session_v2';
+        const DEMO_DB_STORAGE_KEY = 'book_island_demo_students_v2';
+
+        function getActiveGasApiUrl() {
+            const customUrl = (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+            return (DEFAULT_GAS_API_URL.trim() || customUrl);
+        }
+
+        // =========================================================================
+        // 1. 四大 3D 主題島嶼與 8 本完整 4 頁原創繪本題庫
         // =========================================================================
         const ISLANDS = [
             {
                 id: 'forest',
                 name: '奇幻森林島',
-                subtitle: '魔法巨木、蘑菇與友誼冒險故事',
+                subtitle: '魔法巨木、蘑菇與森林動物的溫暖冒險',
                 bgGradient: 'from-emerald-500 to-teal-600',
                 lightBg: 'bg-emerald-50/80',
                 borderColor: 'border-emerald-200',
@@ -745,7 +862,7 @@
             {
                 id: 'space',
                 name: '科學太空站',
-                subtitle: '科幻圓頂基地、火箭與宇宙自然科普',
+                subtitle: '科幻圓頂基地、火箭與宇宙科學探索',
                 bgGradient: 'from-indigo-500 to-blue-600',
                 lightBg: 'bg-indigo-50/80',
                 borderColor: 'border-indigo-200',
@@ -757,7 +874,7 @@
             {
                 id: 'history',
                 name: '歷史時光機',
-                subtitle: '台南安平古堡紅磚城牆與時光齒輪',
+                subtitle: '台南安平古堡紅磚城牆與府城老街尋寶',
                 bgGradient: 'from-amber-500 to-orange-600',
                 lightBg: 'bg-amber-50/80',
                 borderColor: 'border-amber-200',
@@ -791,390 +908,379 @@
                 energy: 50,
                 coverBg: 'bg-gradient-to-br from-emerald-400 to-green-600',
                 coverEmoji: '🦊✉️',
-                summary: '小狐狸阿橘每天背著綠色郵差包穿梭在迷霧森林裡，為動物鄰居們送信。有一天，他撿到一封沒有寫收件人的神祕金色信封，展開了一場尋找信件主人的溫暖冒險！',
+                summary: '小狐狸阿橘每天背著綠色郵差包在迷霧森林送信。有一天，他在老橡樹下撿到一封沒有寫收件人的神祕金色信封，展開了一場尋找信件主人的溫暖冒險！',
                 pages: [
                     {
-                        chapter: '第 1 頁・森林裡的綠色郵差',
+                        chapter: '第 1 頁・迷霧森林的綠色郵差',
                         emoji: '🦊🎒🌲',
                         caption: '清晨的迷霧森林，小狐狸阿橘準時出發送信',
-                        text: '在綠意盎然的迷霧森林裡，小狐狸阿橘是大家最喜歡的「郵差」。每天太陽剛升起，阿橘就會背起心愛的綠色郵差包，沿著鋪滿松針的小路，把一封封充滿思念的信件送到松鼠、兔子和貓頭鷹的家門口。'
+                        text: '在綠意盎然的迷霧森林裡，小狐狸阿橘是大家最信賴的「郵差」。每天太陽剛升起，阿橘就會背起心愛的綠色郵差包，踏著鋪滿松針的小路，把一封封信件準時送到松鼠與貓頭鷹的家門口。'
                     },
                     {
                         chapter: '第 2 頁・樹根下的神祕金信封',
                         emoji: '✨✉️🍂',
-                        caption: '老橡樹下閃閃發光的神祕金色信封',
-                        text: '這天下午，阿橘送完最後一封信準備回家時，發現老橡樹的樹根旁躺著一封「沒有寫收件人的金色信封」。信封上只畫著一顆小小的愛心與三片銀杏葉，到底會是誰不小心弄丟的呢？'
+                        caption: '老橡樹下躺著一封畫有銀杏葉的金色信封',
+                        text: '這天傍晚，阿橘經過老橡樹時，發現樹根旁掉了一封「沒有寫收件人的金色信封」。信封正面只畫著三片金黃色的銀杏葉和一顆小愛心，到底會是誰不小心弄丟的重要信件呢？'
                     },
                     {
-                        chapter: '第 3 頁・循著銀杏葉找主人',
-                        emoji: '🦔🐿️💛',
-                        caption: '動物鄰居們一起幫忙尋找信封的主人',
-                        text: '阿橘沒有把信封私自拆開，而是沿路詢問每一位森林鄰居。終於，在銀杏樹林旁的刺蝟奶奶家門口，阿橘看到小刺蝟正急得團團轉——原來那是小刺蝟準備送給奶奶的生日感謝卡！'
+                        chapter: '第 3 頁・銀杏樹林裡的焦急小刺蝟',
+                        emoji: '🦔🍂💛',
+                        caption: '原來是小刺蝟要送給奶奶的生日感謝卡',
+                        text: '阿橘沒有私自拆開信封，而是循著「銀杏葉」的線索跑到森林東邊的銀杏樹林。果然看見小刺蝟正急得眼眶紅紅的——原來今天是刺蝟奶奶八十歲生日，小刺蝟不小心把親手畫的生日卡弄丟了！'
                     },
                     {
-                        chapter: '第 4 頁・最溫暖的森林寶藏',
-                        emoji: '🎂🦊❤️',
-                        caption: '信守承諾與熱心助人是最棒的禮物',
-                        text: '刺蝟奶奶收到卡片後開心極了，還請大家一起吃剛烤好的橡果派。阿橘摸著吃得圓滾滾的肚子心想：「原來熱心助人與信守承諾，就是森林裡最珍貴的寶藏！」'
+                        chapter: '第 4 頁・最香甜的橡果派獎勵',
+                        emoji: '🥧🦊❤️',
+                        caption: '熱心助人與信守承諾是最珍貴的森林寶藏',
+                        text: '刺蝟奶奶收到金色信封後笑得合不攏嘴，還端出剛烤好的熱騰騰橡果派請阿橘吃。阿橘開心地搖著蓬鬆的大尾巴心想：「能夠熱心助人、把每封信安全送到主人手上，真是世界上最幸福的事！」'
                     }
                 ],
                 questions: [
-                    { q: '小狐狸阿橘在森林裡擔任什麼工作？', options: ['森林巡守員', '郵差', '麵包師傅'], answer: 1 },
-                    { q: '阿橘在路上撿到了什麼特別的東西？', options: ['沒有寫收件人的金色信封', '會發光的魔法石頭', '一張藏寶圖'], answer: 0 },
-                    { q: '這個故事主要想告訴我們什麼道理？', options: ['跑步要跑得很快', '熱心助人與信守承諾的可貴', '不要隨便撿路邊的東西'], answer: 1 }
+                    { q: '小狐狸阿橘在森林裡擔任什麼工作？', options: ['森林消防員', '郵差', '麵包師傅'], answer: 1 },
+                    { q: '阿橘是靠著金色信封上的什麼圖案線索，找到信件主人的？', options: ['三片銀杏葉圖案', '一顆紅蘋果圖案', '一道彩虹圖案'], answer: 0 },
+                    { q: '那封神祕的金色信封，其實是誰要送給刺蝟奶奶的生日卡？', options: ['小松鼠', '貓頭鷹爺爺', '小刺蝟'], answer: 2 }
                 ]
             },
             {
                 id: 'book_2',
                 islandId: 'forest',
                 lighthouseOffset: { x: 3.4, z: 2.5 },
-                title: '樹洞裡的時鐘王國',
+                title: '會唱歌的橡果合唱團',
                 author: '陳星宇 著',
                 grade: '中年級',
-                energy: 60,
+                energy: 50,
                 coverBg: 'bg-gradient-to-br from-teal-500 to-emerald-700',
-                coverEmoji: '🕰️🌳',
-                summary: '雙胞胎兄妹在百年老榕樹的樹洞裡，意外跌進了掌管四季時間的「滴答王國」。因為時間齒輪生鏽了，森林永遠停留在冬天，他們必須找出三把鑰匙修復大時鐘。',
+                coverEmoji: '🌰🎵',
+                summary: '秋天音樂祭快到了，松鼠小迪在整理儲藏室時，發現幾顆有天然小孔的橡果在微風吹過時會發出美妙音階！他決定邀請森林夥伴一起組建最特別的橡果合唱團。',
                 pages: [
                     {
-                        chapter: '第 1 頁・百年老榕樹的秘密通道',
-                        emoji: '🌳🕳️👧👦',
-                        caption: '穿過樹洞，來到神秘的地下世界',
-                        text: '週末午後，雙胞胎兄妹小傑與小涵在後山探險時，無意間鑽進了「百年老榕樹的樹洞」。一陣七彩光芒閃過，他們竟然跌進了一座充滿巨大鐘擺與齒輪的地下世界——「滴答王國」！'
+                        chapter: '第 1 頁・微風吹過的奇妙哨音',
+                        emoji: '🐿️🌰🍃',
+                        caption: '有小圓孔的空心橡果發出了清脆的 Do Re Mi',
+                        text: '秋天的森林音樂祭即將登場！愛聽音樂的松鼠小迪在樹洞整理橡果時，一陣秋風吹進窗戶，幾顆「有天然小圓孔的空心橡果」竟然發出了像陶笛一樣清脆的 Do、Re、Mi 音階聲！'
                     },
                     {
-                        chapter: '第 2 頁・永遠停在冬天的森林',
-                        emoji: '❄️⚙️🕰️',
-                        caption: '生鏽的齒輪讓四季停止了轉動',
-                        text: '管理王國的發條貓頭鷹焦急地告訴他們：「因為時間齒輪生鏽卡住了，整個森林的時間永遠停留在寒冷的冬天，春天再也無法到來！」要重新啟動中央大時鐘，必須集齊「三把鑰匙」。'
+                        chapter: '第 2 頁・大小橡果的音高秘密',
+                        emoji: '🎶🔍🌰',
+                        caption: '大橡果聲音低沉、小橡果聲音清脆高亢',
+                        text: '小迪好奇地把橡果排成一列反覆測試，發現了一個有趣的科學秘密：原來「越大的橡果吹出的聲音越低沉，越小的橡果聲音越高亢」！他按照大小挑選出七顆橡果，剛好湊齊完整的七個音符。'
                     },
                     {
-                        chapter: '第 3 頁・尋找三把時間鑰匙',
-                        emoji: '🗝️🗝️🗝️',
-                        caption: '同心協力通過勇氣與智慧考驗',
-                        text: '兄妹倆分頭合作，在冰封瀑布後找到了「勇氣銅鑰匙」、在迷霧鐘樓裡解開謎題拿到「智慧銀鑰匙」，最後在雪地小精靈的幫助下，從冰晶花叢裡拾起「希望金鑰匙」！'
+                        chapter: '第 3 頁・一個人的氣息不夠用',
+                        emoji: '🐸🐦🥁',
+                        caption: '青蛙打節拍、小山雀與兔子一起合奏',
+                        text: '可是小迪只有一張嘴巴，沒辦法同時吹出好聽的和弦。於是他邀請「青蛙阿綠用荷葉打節拍」，再請小山雀和長耳兔各自負責不同大小的橡果哨子，大家每天傍晚都在大樹下練習合奏。'
                     },
                     {
-                        chapter: '第 4 頁・滴答！春天回來了',
-                        emoji: '🌸🌞🎶',
-                        caption: '大時鐘重新敲響，大地恢復生機',
-                        text: '當三把鑰匙同時轉動，中央大時鐘發出響亮的「噹——」一聲，生鏽的齒輪頓時閃閃發亮！冰雪融化、嫩芽冒出，森林迎來了溫暖的春天，兄妹倆也在笑聲中安全回到了老榕樹下。'
+                        chapter: '第 4 頁・驚豔全場的秋夜音樂會',
+                        emoji: '🌕🎼👏',
+                        caption: '團結合作讓平凡的橡果變成最美妙的樂器',
+                        text: '音樂祭當晚，當「橡果合唱團」吹奏出輕快又溫暖的森林圓舞曲時，全場動物都陶醉地跟著拍手搖擺！小迪開心地明白，只要用心觀察並與朋友團結合作，平凡的事物也能創造奇蹟。'
                     }
                 ],
                 questions: [
-                    { q: '雙胞胎兄妹是從哪裡進入滴答王國的？', options: ['水井底部', '百年老榕樹的樹洞', '閣樓的衣櫃'], answer: 1 },
-                    { q: '滴答王國發生了什麼危機？', options: ['時間齒輪生鏽，季節停在冬天', '國王不見了', '森林發生大火'], answer: 0 },
-                    { q: '兄妹倆需要找到幾把鑰匙才能修復大時鐘？', options: ['一把', '兩把', '三把'], answer: 2 }
+                    { q: '為什麼松鼠小迪收集的那幾顆橡果會發出音樂聲？', options: ['裡面裝了小喇叭', '空心橡果上有天然小圓孔，風吹過產生哨音', '被魔法仙子施了咒語'], answer: 1 },
+                    { q: '小迪測試後發現，橡果的「大小」跟吹出來的聲音有什麼關係？', options: ['大橡果聲音低沉，小橡果聲音高亢', '不管大小聲音都一模一樣', '大橡果完全不會發出聲音'], answer: 0 },
+                    { q: '在橡果合唱團裡，青蛙阿綠負責什麼任務？', options: ['負責指揮交通', '用荷葉打節拍', '在旁邊睡覺'], answer: 1 }
                 ]
             },
             {
                 id: 'book_3',
                 islandId: 'space',
                 lighthouseOffset: { x: -3.4, z: 2.8 },
-                title: '火星上的小小植物園',
+                title: '月亮上的起司實驗室',
                 author: '張天文 著',
-                grade: '高年級',
-                energy: 70,
-                coverBg: 'bg-gradient-to-br from-indigo-500 to-purple-700',
-                coverEmoji: '🚀🌱',
-                summary: '2050年，少年太空實習生小宇跟著科學團隊登陸火星。面對劇烈的溫差與缺乏液態水的紅色沙漠，他利用水耕技術與太陽能溫室，成功種出了第一朵火星向日葵！',
+                grade: '低年級',
+                energy: 50,
+                coverBg: 'bg-gradient-to-br from-sky-400 to-indigo-600',
+                coverEmoji: '🌙🧀',
+                summary: '小太空鼠米米一直以為黃澄澄的月亮是一塊大起司！直到他穿上太空衣飛上月球建立實驗室，才發現月球表面滿是隕石坑，而且跳一下就能飛得超高！',
                 pages: [
                     {
-                        chapter: '第 1 頁・登陸紅色星球',
-                        emoji: '🚀🔴👨‍🚀',
-                        caption: '2050 年，火星基地的綠色實驗任務',
-                        text: '2050年，少年太空實習生小宇搭乘「曙光號」太空船登陸火星。窗外是一望無際的紅色岩石沙漠，小宇肩負著一項重要任務：在荒涼的火星基地裡，建立第一座能提供氧氣與食物的小小植物園。'
+                        chapter: '第 1 頁・月亮真的能吃嗎？',
+                        emoji: '🐭🔭🌕',
+                        caption: '坑坑洞洞的黃月亮看起來就像切達起司',
+                        text: '小太空鼠米米每天晚上拿著望遠鏡看著夜空，看著圓圓黃黃、表面還有許多小凹洞的月亮，忍不住流口水說：「月亮一定是一塊超級巨大的美味起司！」他決定搭乘小火箭親自去一探究竟。'
                     },
                     {
-                        chapter: '第 2 頁・火星種植的兩大難題',
-                        emoji: '🌡️🏜️💧',
-                        caption: '劇烈溫差與缺水考驗著太空團隊',
-                        text: '然而，火星的環境比想像中嚴苛得多！白天與夜晚的「溫差極為劇烈」，加上地表「缺乏液態水」，第一批直接種在土壤裡的種子全都無法發芽，讓小宇感到十分沮喪。'
+                        chapter: '第 2 頁・灰撲撲的隕石坑大地',
+                        emoji: '🚀🌑🪨',
+                        caption: '原來凹洞不是起司氣孔，而是太空岩石撞擊的隕石坑',
+                        text: '火箭平安降落月球後，米米戴好頭盔踏出艙門，卻發現地上全是灰白色的岩石與細沙，一點起司香味也沒有！機器人助手告訴他：「月球表面的凹洞叫做『隕石坑』，是以前太空中的小石頭撞擊形成的喔！」'
                     },
                     {
-                        chapter: '第 3 頁・水耕技術與太陽能溫室',
-                        emoji: '☀️🧪🌿',
-                        caption: '運用科學方法打造恆溫生態艙',
-                        text: '小宇沒有放棄，他翻閱地球農業資料後，決定改用「水耕技術與太陽能溫室」！他用太陽能板為溫室保溫，並將回收淨化的水加入營養液循環灌溉，細心調整每天的光照時間。'
+                        chapter: '第 3 頁・超級輕盈的月球跳躍',
+                        emoji: '🧑‍🚀✨🦘',
+                        caption: '月球引力只有地球的六分之一！',
+                        text: '雖然沒有起司可以吃，但米米輕輕往上一跳，竟然像超人一樣飛起了三層樓高！原來「月球的引力只有地球的六分之一」，所以在月球上每個人都能輕鬆變成跳高冠軍，連搬起大石頭都變得好輕鬆。'
                     },
                     {
-                        chapter: '第 4 頁・第一朵火星向日葵',
-                        emoji: '🌻✨🛸',
-                        caption: '金黃花朵在紅色星球上綻放希望',
-                        text: '經過四十五天的細心照料，溫室裡終於綻放出火星歷史上的第一朵金黃色「向日葵」！全體太空人看著朝氣蓬勃的花朵歡呼不已，這代表人類在宇宙永續生活又邁進了一大步。'
+                        chapter: '第 4 頁・開張！太空起司實驗室',
+                        emoji: '🧀🏠🌍',
+                        caption: '看著藍色的地球，分享真正的起司餅乾',
+                        text: '米米在月球基地裡打開自己從地球帶來的「起司餅乾」，一邊看著遠方美麗的藍色地球，一邊把採集到的月球岩石放進顯微鏡觀察，正式成立了宇宙第一座「月亮起司科學實驗室」！'
                     }
                 ],
                 questions: [
-                    { q: '小宇在火星上遇到的最大種植困難是什麼？', options: ['陽光太強', '溫差劇烈與缺乏液態水', '火星人把植物吃掉了'], answer: 1 },
-                    { q: '小宇使用了哪種技術成功培育出植物？', options: ['水耕技術與太陽能溫室', '直接撒在沙地上', '用魔法藥水澆灌'], answer: 0 },
-                    { q: '小宇在火星上種出的第一朵花是什麼？', options: ['玫瑰花', '向日葵', '蒲公英'], answer: 1 }
+                    { q: '小太空鼠米米還沒登陸月球前，原本以為月亮是什麼做的？', options: ['巨大的檸檬蛋糕', '巨大的美味起司', '黃色的氣球'], answer: 1 },
+                    { q: '米米登陸後發現，月球表面那些像起司氣孔的凹洞其實是什麼？', options: ['隕石撞擊形成的隕石坑', '月球兔子挖的地洞', '火山噴發的溫泉池'], answer: 0 },
+                    { q: '為什麼米米在月球上輕輕一跳就能跳得非常高？', options: ['因為穿了彈簧鞋', '因為月球引力只有地球的六分之一', '因為月球上風很大'], answer: 1 }
                 ]
             },
             {
                 id: 'book_4',
                 islandId: 'space',
                 lighthouseOffset: { x: 3.3, z: 2.6 },
-                title: '為什麼天空會下雨？小水滴的旅行',
-                author: '王自然 著',
-                grade: '低年級',
+                title: '黑洞邊緣的迷航信號',
+                author: '王宇宙 著',
+                grade: '高年級',
                 energy: 50,
-                coverBg: 'bg-gradient-to-br from-sky-400 to-blue-600',
-                coverEmoji: '💧☁️',
-                summary: '跟著小水滴「波波」從大海出發！被太陽公公曬得暖洋洋後，波波變成水蒸氣飛上高空，和雲朵朋友們聚在一起，最後變身成涼爽的雨滴滋潤大地。',
+                coverBg: 'bg-gradient-to-br from-indigo-600 to-purple-800',
+                coverEmoji: '🕳️📡',
+                summary: '星際救援隊收到來自天鵝座方向的求救訊號！無人探測船「領航號」太靠近重力極強的黑洞，連光線都差點無法逃脫，少年通訊官小宇必須運用科學知識解救它！',
                 pages: [
                     {
-                        chapter: '第 1 頁・大海裡的小水滴波波',
-                        emoji: '🌊💧☀️',
-                        caption: '太陽公公照耀著蔚藍的大海',
-                        text: '在藍藍的大海裡，住著一顆愛冒險的小水滴「波波」。有一天中午，太陽公公發出溫暖的光芒照在海面上，波波被「太陽照射變熱蒸發」，身體變得輕飄飄的，變成透明的水蒸氣飛向天空！'
+                        chapter: '第 1 頁・來自深空的慢速求救訊號',
+                        emoji: '📡🛸🌌',
+                        caption: '強大重力場讓訊號頻率發生了變化',
+                        text: '西元2065年，星際救援船上的少年通訊官小宇收到一串斷斷續續的摩斯密碼。原來是科學探測船「領航號」在宇宙航行時，不小心偏離航道，正一步步靠近神祕的「黑洞」外圍！'
                     },
                     {
-                        chapter: '第 2 頁・高空裡的白雲派對',
-                        emoji: '☁️🎈🌬️',
-                        caption: '無數小水滴聚集成了蓬鬆的雲朵',
-                        text: '越飛越高，高空的空氣變得好涼爽！波波在空中遇到了成千上萬的水滴好朋友，大家遇冷後緊緊抱在一起，變成了一朵白白胖胖、像棉花糖一樣的「雲朵」，跟著微風四處旅行。'
+                        chapter: '第 2 頁・連光都跑不掉的隱形怪獸',
+                        emoji: '🕳️💫🔭',
+                        caption: '透過周圍發光的吸積盤找出黑洞位置',
+                        text: '黑洞本身不會發光，重力強大到「一旦跨過事件視界，連跑最快的光線都無法逃脫」！幸好小宇利用望遠鏡觀察黑洞周圍高速旋轉發熱的亮橘色氣體環——「吸積盤」，精準鎖定了黑洞的邊界。'
                     },
                     {
-                        chapter: '第 3 頁・嘩啦啦！變成雨滴降落',
-                        emoji: '🌧️🌱🌈',
-                        caption: '滋潤森林與花草的甘霖',
-                        text: '雲朵裡的小水滴越聚越多，變得太重浮不動了！於是波波和朋友們化作清涼的雨滴，嘩啦啦地從天空降落下來，替口渴的小樹苗與花朵洗了一個舒服的澡，最後又順著小河回到大海媽媽的懷抱。'
+                        chapter: '第 3 頁・借力使力的彈弓脫困法',
+                        emoji: '🚀↩️⚡',
+                        caption: '在安全距離外利用重力彈弓效應加速脫離',
+                        text: '領航號還沒掉進最後邊界，但燃料只剩下一點點！小宇冷靜計算軌道，發送指令讓領航號沿著黑洞外圍切線點火，利用「重力彈弓效應」借用引力甩尾加速，就像溜冰選手轉彎一樣衝出險境！'
                     },
                     {
-                        chapter: '第 4 頁・神奇的大自然水循環',
-                        emoji: '🔄🌍💧',
-                        caption: '永不停歇的水之旅行',
-                        text: '從大海蒸發、在空中變成雲、再化作雨水落回大地，這趟奇妙的旅程就是大自然最重要的「水的循環」。下次看到下雨時，別忘了跟正在旅行的小水滴波波揮揮手喔！'
+                        chapter: '第 4 頁・珍貴的宇宙科學數據',
+                        emoji: '🛰️📊🏆',
+                        caption: '冷靜運用物理知識，完成不可能的救援',
+                        text: '領航號成功脫離險境並與救援船會合，還帶回了黑洞邊緣極為珍貴的磁場與X光觀測數據！艦長拍拍小宇的肩膀讚嘆：「冷靜的頭腦與紮實的科學知識，就是太空探險家最強大的武器！」'
                     }
                 ],
                 questions: [
-                    { q: '小水滴波波是受到什麼影響才飛上天空的？', options: ['太陽照射變熱蒸發', '被大風吹上去', '搭火箭上去'], answer: 0 },
-                    { q: '許多小水滴在高空遇冷聚集在一起會變成什麼？', options: ['彩虹', '雲朵', '閃電'], answer: 1 },
-                    { q: '這個故事介紹了哪一種自然現象？', options: ['地震形成', '水的循環', '火山爆發'], answer: 1 }
+                    { q: '為什麼我們沒辦法直接看到黑洞本體？', options: ['因為黑洞體積比螞蟻還小', '因為黑洞重力極強，連光線一旦進入事件視界都無法逃脫', '因為黑洞只會在晚上出現'], answer: 1 },
+                    { q: '小宇是觀察黑洞周圍哪一種高速旋轉發光的構造，才精準找出黑洞位置的？', options: ['吸積盤', '彗星尾巴', '流星雨'], answer: 0 },
+                    { q: '燃料不足的「領航號」最後是用什麼科學方法成功加速脫離險境的？', options: ['請外星飛碟幫忙推', '關閉所有引擎漂流', '利用重力彈弓效應沿切線加速甩出'], answer: 2 }
                 ]
             },
             {
                 id: 'book_5',
                 islandId: 'history',
                 lighthouseOffset: { x: -3.5, z: 3.0 },
-                title: '安平古堡的紅磚秘密',
+                title: '安平古堡的時光紅磚',
                 author: '台南文史工作坊 著',
                 grade: '中年級',
-                energy: 60,
+                energy: 50,
                 coverBg: 'bg-gradient-to-br from-amber-500 to-red-600',
-                coverEmoji: '🏰🧱',
-                summary: '阿明在參觀台南安平古堡時，發現老城牆的紅磚縫隙裡藏著特殊的糯米與牡蠣殼灰配方！透過老建築師的解說，認識了四百年前大航海時代熱蘭遮城的歷史故事。',
+                coverEmoji: '🏯🧱',
+                summary: '阿明在參觀台南安平古堡時，發現老榕樹盤繞的紅磚城牆藏著四百年前「熱蘭遮城」的建築智慧！沒有現代水泥的古人，竟然用糯米與牡蠣殼灰砌出超堅固城牆！',
                 pages: [
                     {
-                        chapter: '第 1 頁・走進台南安平古堡',
+                        chapter: '第 1 頁・白色瞭望塔下的百年紅磚',
                         emoji: '🏯🌳☀️',
-                        caption: '老榕樹氣根盤繞的百年紅磚城牆',
-                        text: '假日這天，阿明跟著家人來到文化古都「台南市」參觀著名的安平古堡。站在高高的白色瞭望塔下，阿明撫摸著被老榕樹氣根緊緊抱住的古老紅磚牆，好奇這座城堡已經存在多久了。'
+                        caption: '走進台南安平古堡，探索台灣最古老的城堡遺跡',
+                        text: '週末早晨，阿明跟著老師來到台南著名的「安平古堡」戶外教學。高聳的白色瞭望塔旁，保留著一段被老榕樹氣根緊緊盤繞的古老紅磚城牆，歷經近四百年風吹日曬依然屹立不搖！'
                     },
                     {
-                        chapter: '第 2 頁・四百年前的熱蘭遮城',
+                        chapter: '第 2 頁・大航海時代的熱蘭遮城',
                         emoji: '⛵🗺️🏰',
-                        caption: '大航海時代的重要貿易據點',
-                        text: '導覽員爺爺笑著告訴阿明：「安平古堡在四百年前叫做『熱蘭遮城』！」那時是大航海時代，來自世界各地的商船都會航行到這裡交換絲綢、瓷器與蔗糖，是台灣歷史上非常繁榮的起點。'
+                        caption: '西元1624年興建的熱蘭遮城曾是國際貿易樞紐',
+                        text: '導覽老師指著古地圖解說：「安平古堡在四百年前最早稱為『熱蘭遮城』，是十七世紀大航海時代在台江內海沙洲上建造的重要城堡，當時世界各地的商船都會來這裡交換鹿皮、蔗糖與瓷器喔！」'
                     },
                     {
-                        chapter: '第 3 頁・三合土的天然建築魔法',
+                        chapter: '第 3 頁・糯米與牡蠣殼灰的三合土魔法',
                         emoji: '🧱🍚🦪',
-                        caption: '糯米汁與牡蠣殼灰讓紅磚牆歷久彌新',
-                        text: '阿明又問：「以前沒有現代水泥，為什麼城牆這麼堅固呢？」爺爺指著磚縫裡的白色灰漿說：「古人非常聰明，他們將紅糖水、『糯米汁與牡蠣殼灰』混合攪拌，製成超堅固的三合土來砌牆！」'
+                        caption: '古人用糖水、糯米汁與牡蠣殼灰調製天然黏著劑',
+                        text: '阿明好奇地問：「以前沒有現代水泥，紅磚怎麼黏得這麼牢？」老師笑著說：「古人把海邊常見的牡蠣殼燒成灰，再加入『糯米汁與糖水』攪拌成俗稱的三合土，乾掉之後比石頭還要堅硬呢！」'
                     },
                     {
-                        chapter: '第 4 頁・守護家鄉的文化記憶',
-                        emoji: '📸✨❤️',
-                        caption: '每一塊紅磚都訴說著歷史故事',
-                        text: '聽完解說後，阿明對古人的智慧佩服得五體投地！他在筆記本裡畫下安平古堡與紅磚牆的樣子，決定要把這段屬於台南家鄉的精彩歷史分享給班上同學聽。'
+                        chapter: '第 4 頁・城牆上的鐵剪刀印記',
+                        emoji: '✂️🧱❤️',
+                        caption: '認識家鄉古蹟，做個守護文化的小尖兵',
+                        text: '老師還帶大家找到城牆上像剪刀形狀的「鐵剪刀（壁鎖）」遺跡，那是當年用來固定橫樑、防止牆壁傾斜的巧思。阿明把這些發現寫進探險筆記，對台南家鄉深厚的歷史文化充滿驕傲！'
                     }
                 ],
                 questions: [
-                    { q: '安平古堡在四百年前被稱為什麼城？', options: ['赤嵌樓', '熱蘭遮城', '億載金城'], answer: 1 },
-                    { q: '古人砌磚牆時，除了紅磚還加入了什麼天然材料讓牆壁更堅固？', options: ['糯米汁與牡蠣殼灰', '水泥與鋼筋', '樹葉與泥巴'], answer: 0 },
-                    { q: '安平古堡位於台灣的哪一座城市？', options: ['台北市', '台中市', '台南市'], answer: 2 }
+                    { q: '台南的「安平古堡」在四百年前大航海時代最早被稱為什麼城？', options: ['熱蘭遮城', '紫禁城', '億載金城'], answer: 0 },
+                    { q: '古人沒有現代水泥，是使用哪幾種天然材料混合成「三合土」來黏合紅磚城牆？', options: ['麵粉與牛奶', '牡蠣殼灰、糯米汁與糖水', '泥巴與枯樹葉'], answer: 1 },
+                    { q: '老紅磚城牆上看到的「鐵剪刀（壁鎖）」遺跡，當年主要有什麼功用？', options: ['拿來剪布做衣服', '固定建築橫樑、防止牆壁傾斜倒塌', '當作避雷針使用'], answer: 1 }
                 ]
             },
             {
                 id: 'book_6',
                 islandId: 'history',
                 lighthouseOffset: { x: 3.5, z: 2.8 },
-                title: '大發明家的失敗筆記本',
-                author: '李歷史 著',
+                title: '府城老街的神秘藏寶圖',
+                author: '蘇府城 著',
                 grade: '高年級',
-                energy: 70,
+                energy: 50,
                 coverBg: 'bg-gradient-to-br from-orange-500 to-amber-700',
-                coverEmoji: '💡📜',
-                summary: '愛迪生、萊特兄弟與居禮夫人在成功之前，其實經歷了上千次的失敗！翻開歷史上偉大科學家的實驗筆記，看看他們如何從錯誤中找出線索，最終改變了全世界。',
+                coverEmoji: '🗺️🦁',
+                summary: '小潔在阿公的舊木箱裡找到一張畫著「劍獅、窄門與古井」的泛黃藏寶圖！兄妹倆穿梭在台南安平老街的巷弄間解謎，意外揭開了早期居民辟邪祈福的生活智慧。',
                 pages: [
                     {
-                        chapter: '第 1 頁・寫滿紅叉叉的實驗本',
-                        emoji: '📓❌🔬',
-                        caption: '成功背後的無數次嘗試',
-                        text: '我們在課本裡常看到偉大發明家的光榮成就，但你知道嗎？在博物館珍藏的實驗手稿中，其實寫滿了密密麻麻的修改痕跡與失敗紀錄，每一項偉大發明都來自上千次的反覆測試。'
+                        chapter: '第 1 頁・阿公木箱裡的泛黃地圖',
+                        emoji: '📦🗺️👧',
+                        caption: '地圖上畫著三道謎題：口咬寶劍的獅子、摸乳巷與古井',
+                        text: '暑假回台南阿公家時，小潔在閣樓木箱裡發現一張阿公童年手繪的「府城老街藏寶圖」！地圖上寫著：「只要依序找出安平巷弄裡『口咬七星劍的守護神』，就能找到阿公珍藏的童年寶物！」'
                     },
                     {
-                        chapter: '第 2 頁・點亮黑夜的六千種燈絲',
-                        emoji: '💡🔥🕯️',
-                        caption: '愛迪生把每次失敗當成排除錯誤的線索',
-                        text: '發明家愛迪生在改良電燈泡時，測試了超過六千種不同的材料當作燈絲。當助手感嘆又失敗時，愛迪生卻樂觀地說：「我們沒有失敗，我們只是又成功找出了六千種不適合的材料！」'
+                        chapter: '第 2 頁・門楣上的威風守護神：劍獅',
+                        emoji: '🦁🗡️🚪',
+                        caption: '劍柄向左為祈福、向右為辟邪、雙劍則是止煞',
+                        text: '小潔和哥哥走進鋪著紅磚的延平老街，在老宅門楣上找到了地圖裡畫的「安平劍獅」！老街伯伯告訴他們，以前水師士兵操練回家會把盾牌與寶劍掛在門上，久而久之演變成安平特有的辟邪吉祥物「劍獅」。'
                     },
                     {
-                        chapter: '第 3 頁・飛向藍天的萊特兄弟',
-                        emoji: '🛩️🌬️👨‍🔧',
-                        caption: '不斷記錄數據、調整機翼設計',
-                        text: '同樣的，「萊特兄弟」在製造人類第一架動力飛機時，也經歷了無數次滑翔墜落。他們每次都會冷靜「記錄原因並調整方法繼續嘗試」，親自打造風洞測試機翼角度，終於在1903年成功飛上藍天！'
+                        chapter: '第 3 頁・彎曲巷弄防海風的建築智慧',
+                        emoji: '🏘️🌬️🧭',
+                        caption: '安平老街巷弄窄小彎曲，原來是為了阻擋強勁海風',
+                        text: '接著他們順著地圖穿過蜿蜒曲折的小巷。哥哥發現老街的巷子既窄又不會筆直到底，阿公後來解釋：「因為安平靠海，早期居民故意把巷弄設計得彎彎曲曲，才能有效阻擋冬天強勁的海風與防範海盜直衝！」'
                     },
                     {
-                        chapter: '第 4 頁・不怕失敗的科學家精神',
-                        emoji: '🏆🧠✨',
-                        caption: '從錯誤中學習，就是最強的超能力',
-                        text: '翻完這本筆記本我們就會明白：歷史上發明家成功的真正秘訣，並不是從來不會犯錯，而是「不怕失敗並從錯誤中學習」！只要保持好奇心繼續嘗試，每個人都能成為小小發明家。'
+                        chapter: '第 4 頁・百年古井旁的時光寶盒',
+                        emoji: '🏺🍬😊',
+                        caption: '最棒的寶藏是代代相傳的家族記憶與老街文化',
+                        text: '最後他們來到老宅後院的古井旁，在阿公笑咪咪的指引下，從老磚塊下取出一個鐵盒——裡面裝著老街傳統蜜餞券與阿公小時候的全家福照片！這趟解謎之旅讓小潔深深愛上了充滿故事的府城老街。'
                     }
                 ],
                 questions: [
-                    { q: '這本書主要想傳達科學家成功的秘訣是什麼？', options: ['運氣很好', '不怕失敗並從錯誤中學習', '從來不會犯錯'], answer: 1 },
-                    { q: '書中提到哪一對兄弟發明了人類第一架動力飛機？', options: ['萊特兄弟', '格林兄弟', '馬力歐兄弟'], answer: 0 },
-                    { q: '面對實驗失敗時，書中的發明家通常會怎麼做？', options: ['立刻放棄換別的事', '記錄原因並調整方法繼續嘗試', '把筆記本撕掉'], answer: 1 }
+                    { q: '小潔在安平老街門楣上找到「口咬寶劍的獅子」，是當地特有的什麼辟邪吉祥物？', options: ['安平劍獅', '風獅爺', '石虎將軍'], answer: 0 },
+                    { q: '為什麼早期安平老街的巷弄多半設計得窄小又彎彎曲曲？', options: ['因為以前尺是彎的', '為了阻擋強勁海風並防範海盜長驅直入', '為了方便玩捉迷藏'], answer: 1 },
+                    { q: '阿公的藏寶圖最後帶領小潔在古井旁找到了什麼寶物？', options: ['一箱黃金金幣', '傳統蜜餞券與阿公童年的全家福照片', '一台最新遊戲機'], answer: 1 }
                 ]
             },
             {
                 id: 'book_7',
                 islandId: 'picturebook',
                 lighthouseOffset: { x: -3.3, z: 2.8 },
-                title: '愛生氣的噴火龍小雷',
+                title: '彩虹顏料不見了',
                 author: '蘇朵拉 繪著',
                 grade: '低年級',
                 energy: 50,
-                coverBg: 'bg-gradient-to-br from-rose-400 to-red-500',
-                coverEmoji: '🐲🔥',
-                summary: '小雷只要一不開心就會噴出大火，把朋友的棉花糖都烤焦了！在貓頭鷹奶奶的教導下，小雷學會了「深呼吸數到十」的魔法，把生氣的火焰變成了溫暖營火。',
+                coverBg: 'bg-gradient-to-br from-rose-400 to-pink-600',
+                coverEmoji: '🎨🌈',
+                summary: '雨過天晴，天空小畫家準備畫出彩虹時，卻發現調色盤上只剩下「紅、黃、藍」三罐顏料！綠色、橘色和紫色都不見了，該怎麼辦才能變出七彩彩虹呢？',
                 pages: [
                     {
-                        chapter: '第 1 頁・一點就著的噴火龍小雷',
-                        emoji: '🐲💢🔥',
-                        caption: '糟糕！小雷一生氣又噴出大火啦',
-                        text: '紅通通的小噴火龍「小雷」有個大煩惱：只要積木倒了、或是排隊輪不到他，小雷一生氣就會忍不住「會噴出大火」！結果把小兔子的棉花糖烤成了黑炭，大家嚇得都不敢靠近他。'
+                        chapter: '第 1 頁・只剩三罐顏料的調色盤',
+                        emoji: '🌧️🎨😱',
+                        caption: '雨停了，但橘色、綠色和紫色顏料全都用光了！',
+                        text: '午後陣雨剛停，天空小畫家波波提著畫桶飛上雲端，準備在藍天畫出一道大彩虹。沒想到打開畫箱一看，糟了！調色盤上竟然只剩下「紅色、黃色、藍色」三罐基本顏料，其他顏色全都用光了！'
                     },
                     {
-                        chapter: '第 2 頁・貓頭鷹奶奶的神奇魔法',
-                        emoji: '🦉✨🌬️',
-                        caption: '用溫柔的深呼吸把怒火吹散',
-                        text: '小雷難過地躲在山洞裡哭泣。這時，充滿智慧的「貓頭鷹奶奶」飛了過來，溫柔地教小雷一個冷靜情緒的魔法：「當肚子覺得熱呼呼快生氣時，先閉上眼睛，『深呼吸數到十』！」'
+                        chapter: '第 2 頁・紅加黃與黃加藍的混色魔法',
+                        emoji: '🔴➕🟡',
+                        caption: '紅色加黃色變成橘色，黃色加藍色變成翠綠色！',
+                        text: '太陽公公笑著提醒他：「別緊張，試試把兩種顏色牽手混在一起吧！」波波把「紅色加黃色」攪拌均勻，哇！立刻變出了溫暖的「橘色」；接著又把「黃色加藍色」混在一起，馬上變出了像嫩葉一樣的「綠色」！'
                     },
                     {
-                        chapter: '第 3 頁・一、二、三……呼！',
-                        emoji: '😌🍃🎈',
-                        caption: '小雷成功控制住脾氣了！',
-                        text: '隔天在遊樂場，小雷的氣球不小心被樹枝戳破了！正當鼻孔又要冒煙時，小雷趕緊想起貓頭鷹奶奶的話，慢慢吸氣、吐氣：「一、二、三……十！」神奇的事情發生了，大火竟然變成了溫柔的小火花！'
+                        chapter: '第 3 頁・最後一塊拼圖：神祕紫色',
+                        emoji: '🔵➕🔴',
+                        caption: '藍色加紅色，調出夢幻的葡萄紫！',
+                        text: '波波越玩越開心，他再把「藍色加紅色」輕輕調合，調色盤裡頓時出現了夢幻的「紫色」！原來紅、黃、藍就是神奇的色彩三原色，只要互相搭配就能變化出千變萬化的美麗色彩。'
                     },
                     {
-                        chapter: '第 4 頁・最受歡迎的營火小幫手',
-                        emoji: '🏕️🍡🥳',
-                        caption: '學會管理情緒，友誼變得更甜蜜',
-                        text: '現在的小雷再也不會亂發脾氣了！露營的時候，他還會用剛剛好溫度的火焰幫大家烤香噴噴的棉花糖，成為森林裡最受歡迎的好夥伴！'
+                        chapter: '第 4 頁・橫跨天際的微笑大彩虹',
+                        emoji: '🌈☀️🥳',
+                        caption: '七彩光芒照亮大地，動物們開心歡呼',
+                        text: '波波揮動大畫筆，一筆一筆在天空刷出紅、橙、黃、綠、藍、靛、紫的絢麗大彩虹！地上的小朋友與小動物們抬起頭，看見雨後最燦爛的彩虹橋，全都開心地拍手歡呼！'
                     }
                 ],
                 questions: [
-                    { q: '小雷生氣的時候會發生什麼事？', options: ['會噴出大火', '會變成石頭', '會大哭一場'], answer: 0 },
-                    { q: '誰教小雷控制脾氣的方法？', options: ['獅子國王', '貓頭鷹奶奶', '小兔子'], answer: 1 },
-                    { q: '小雷學會了什麼魔法來冷靜情緒？', options: ['喝冰水', '深呼吸數到十', '大叫三聲'], answer: 1 }
+                    { q: '天空小畫家波波打開畫箱時，原本只剩下哪三罐「三原色」顏料？', options: ['黑色、白色、灰色', '紅色、黃色、藍色', '粉紅色、金色、銀色'], answer: 1 },
+                    { q: '波波把「黃色」和「藍色」兩種顏料混合在一起後，變出了什麼顏色？', options: ['綠色', '橘色', '咖啡色'], answer: 0 },
+                    { q: '如果要調出夢幻的「紫色」，需要把哪兩種顏料加在一起？', options: ['黃色加白色', '藍色加紅色', '紅色加黃色'], answer: 1 }
                 ]
             },
             {
                 id: 'book_8',
                 islandId: 'picturebook',
                 lighthouseOffset: { x: 3.3, z: 2.8 },
-                title: '雲朵麵包店的午夜派對',
+                title: '借住一晚的雲朵小羊',
                 author: '周甜甜 繪著',
                 grade: '中年級',
-                energy: 60,
+                energy: 50,
                 coverBg: 'bg-gradient-to-br from-pink-400 to-purple-500',
-                coverEmoji: '🥐✨',
-                summary: '每當月亮升起，街角的雲朵麵包店就會飄出陣陣香氣。小貓咪師傅用星光麵粉與彩虹果醬烤出會飛的麵包，邀請失眠的小動物們一起享用美味的宵夜。',
+                coverEmoji: '🐑☁️',
+                summary: '暴風雨的夜晚，一隻從天空掉下來、全身濕淋淋變成灰色的小雲羊敲了敲小女孩樂樂的窗戶。樂樂用溫暖的吹風機與愛心照顧牠，幫小雲羊重返晴朗藍天！',
                 pages: [
                     {
-                        chapter: '第 1 頁・月亮升起時的秘密開張',
-                        emoji: '🌙🏪🐱',
-                        caption: '午夜十二點，街角的燈光亮了起來',
-                        text: '白天安安靜靜的街角小屋，每當「月亮升起的午夜」鐘聲敲響，門牌就會翻轉成「雲朵麵包店」！戴著高高廚師帽的小貓咪師傅準時繫上圍裙，準備舉辦專屬於夜貓子朋友的午夜派對。'
+                        chapter: '第 1 頁・窗台上的灰色小訪客',
+                        emoji: '⛈️🪟🐑',
+                        caption: '吸飽雨水的雲朵小羊變得重重的飛不起來',
+                        text: '轟隆隆的雷雨夜裡，小女孩樂樂聽見窗戶傳來輕輕的「叩、叩」聲。打開窗戶一看，竟然是一隻從天空掉下來的「雲朵小羊」！因為吸飽了太多雨水，小雲羊全身灰撲撲又沉甸甸的，再也飛不回天上。'
                     },
                     {
-                        chapter: '第 2 頁・星光麵粉與彩虹果醬',
-                        emoji: '⭐🥣🌈',
-                        caption: '大烤箱裡傳來陣陣香甜氣息',
-                        text: '小貓咪師傅揉麵團的秘方與眾不同！他用月光篩過的「星光麵粉與彩虹果醬」，捏出雲朵可頌與星星布里歐，放進大烤箱裡烘烤，香氣沿著煙囪飄滿了整座夜空。'
+                        chapter: '第 2 頁・微風吹乾變回蓬鬆白雲',
+                        emoji: '💨🤍🐑',
+                        caption: '不能用太燙的火烤，要用溫和暖風慢慢吹乾',
+                        text: '樂樂趕緊拿乾毛巾幫小雲羊擦拭，並打開吹風機調到「溫和的微風模式」替牠吹乾毛髮。隨著水氣慢慢散去，灰色的小雲羊奇蹟似地變回雪白蓬鬆的棉花糖模樣，身體也開始輕飄飄地浮了起來！'
                     },
                     {
-                        chapter: '第 3 頁・會飛起來的神奇麵包！',
-                        emoji: '🥐🎈🐭',
-                        caption: '咬一口，整個人輕飄飄飛上天花板',
-                        text: '睡不著的小老鼠、刺蝟和刺繡小鳥循著香氣推門進來。大家咬下一口剛出爐的雲朵麵包，驚喜地發現「麵包會飛起來，讓人心情愉快」！所有的煩惱與緊張瞬間飛到了九霄雲外。'
+                        chapter: '第 3 頁・甜甜的棉花糖美夢',
+                        emoji: '🛏️🌙✨',
+                        caption: '小雲羊陪伴怕打雷的樂樂安心入睡',
+                        text: '平常最怕打雷聲的樂樂，今晚抱著軟綿綿、帶著陽光氣息的小雲羊一起躺在床上。小雲羊輕輕哼著天空搖籃曲，讓樂樂做了一個在雲端溜滑梯的超甜美夢，一覺睡到天亮。'
                     },
                     {
-                        chapter: '第 4 頁・帶著微笑進入甜蜜夢鄉',
-                        emoji: '😴💤🌟',
-                        caption: '最幸福的午夜點心時光',
-                        text: '派對結束後，小動物們喝了一杯溫熱的洋甘菊牛奶，心滿意足地回到溫暖的小窩。在雲朵麵包的祝福下，大家很快就帶著甜甜的微笑進入了香甜夢鄉。'
+                        chapter: '第 4 頁・晴空中的愛心雲朵問候',
+                        emoji: '☀️☁️💖',
+                        caption: '善意與溫柔照顧，會在心裡留下最美的風景',
+                        text: '隔天早晨陽光普照，恢復活力的小雲羊在窗邊蹭蹭樂樂的臉頰道謝，輕快地跳回蔚藍天空與羊群團聚。當樂樂抬頭仰望時，小雲羊還特地變成一朵大大的「愛心形狀白雲」向她揮手道別呢！'
                     }
                 ],
                 questions: [
-                    { q: '雲朵麵包店在什麼時候會舉辦派對？', options: ['大清早', '中午十二點', '月亮升起的午夜'], answer: 2 },
-                    { q: '小貓咪師傅用了什麼特別的材料做麵包？', options: ['星光麵粉與彩虹果醬', '巧克力與草莓', '胡蘿蔔與青菜'], answer: 0 },
-                    { q: '吃下雲朵麵包會有什麼神奇的效果？', options: ['會變得隱形', '麵包會飛起來，讓人心情愉快', '會長出貓耳朵'], answer: 1 }
+                    { q: '為什麼雲朵小羊在雷雨夜會掉到樂樂的窗台上飛不起來？', options: ['因為吃太多青草變太胖', '因為吸飽了太多雨水變得灰撲撲又沉重', '因為忘記怎麼飛行了'], answer: 1 },
+                    { q: '樂樂是用什麼方法幫助小雲羊恢復雪白蓬鬆、重新飄起來的？', options: ['用毛巾擦拭並用吹風機溫和微風吹乾', '把牠放進冰箱冷凍庫', '給牠喝熱巧克力'], answer: 0 },
+                    { q: '小雲羊飛回晴朗藍天後，變成了什麼形狀向樂樂揮手道謝？', options: ['星星形狀', '愛心形狀的白雲', '彩虹冰淇淋形狀'], answer: 1 }
                 ]
             }
         ];
 
         const BADGES = [
             { id: 'badge_first', name: '閱讀啟航者', desc: '點亮第 1 座 3D 知識燈塔', icon: '⛵', conditionText: '完成 1 本書' },
-            { id: 'badge_forest', name: '森林守護神', desc: '點亮奇幻森林島所有燈塔', icon: '🌲', conditionText: '完成森林島任務' },
-            { id: 'badge_space', name: '星際領航員', desc: '點亮科學太空站所有燈塔', icon: '🛸', conditionText: '完成太空站任務' },
-            { id: 'badge_history', name: '安平時光學者', desc: '點亮歷史時光機所有燈塔', icon: '🏯', conditionText: '完成時光機任務' },
-            { id: 'badge_picturebook', name: '魔法繪本家', desc: '點亮繪本魔法屋所有燈塔', icon: '🎨', conditionText: '完成魔法屋任務' },
+            { id: 'badge_forest', name: '森林守護神', desc: '點亮奇幻森林島所有燈塔', icon: '🌲', conditionText: '完成森林島 2 本書' },
+            { id: 'badge_space', name: '星際領航員', desc: '點亮科學太空站所有燈塔', icon: '🛸', conditionText: '完成太空站 2 本書' },
+            { id: 'badge_history', name: '府城時光學者', desc: '點亮歷史時光機所有燈塔', icon: '🏯', conditionText: '完成時光機 2 本書' },
+            { id: 'badge_picturebook', name: '魔法繪本家', desc: '點亮繪本魔法屋所有燈塔', icon: '🎨', conditionText: '完成魔法屋 2 本書' },
             { id: 'badge_writer', name: '小小文學家', desc: '撰寫至少 1 篇閱讀心得日誌', icon: '✍️', conditionText: '寫 1 篇心得' },
-            { id: 'badge_collector', name: '能量大富翁', desc: '累積獲得超過 200 點能量', icon: '⚡', conditionText: '累積 200 能量' },
+            { id: 'badge_collector', name: '能量大富翁', desc: '累積經驗值達 200 EXP 以上', icon: '⚡', conditionText: '達 200 EXP' },
             { id: 'badge_master', name: '布可大博士', desc: '全島 8 座 3D 知識燈塔全數點亮', icon: '🎓', conditionText: '全島制霸 (8/8)' }
         ];
 
+        // 獎勵兌換所商品（嚴格對應規格能量點數）
         const STORE_ITEMS = [
             {
-                id: 'avatar_dragon',
-                type: 'avatar',
-                avatarEmoji: '🐲',
+                id: 'frame_royal',
+                type: 'frame',
+                name: '黃金榮耀頭像框',
+                desc: '散發耀眼金色光芒的皇家探險家專屬光環外框！（兌換後可於護照自由穿脫）',
+                cost: 40,
+                icon: '👑',
+                badgeColor: 'bg-amber-100 text-amber-700'
+            },
+            {
+                id: 'dragon_pet',
+                type: 'dragon',
                 name: '3D 噴火龍夥伴：小雷',
-                desc: '超人氣！兌換後不僅解鎖頭像，還會有一隻 3D 噴火龍在探險島天空盤旋陪伴你！',
+                desc: '超人氣！兌換後天空中會出現一隻拍動翅膀盤旋陪伴你的 3D 噴火龍，並解鎖 🐲 頭像！',
                 cost: 60,
                 icon: '🐲',
                 badgeColor: 'bg-rose-100 text-rose-700'
             },
             {
-                id: 'frame_royal',
-                type: 'frame',
-                frameClass: 'frame-royal',
-                name: '黃金榮耀頭像框',
-                desc: '散發耀眼金色光芒的皇家探險家專屬光環邊框！',
-                cost: 80,
-                icon: '👑',
-                badgeColor: 'bg-amber-100 text-amber-700'
-            },
-            {
-                id: 'frame_galaxy',
-                type: 'frame',
-                frameClass: 'frame-galaxy',
-                name: '星雲幻紫頭像框',
-                desc: '充滿宇宙神祕氣息的星際幻紫光環邊框！',
-                cost: 100,
-                icon: '🌌',
-                badgeColor: 'bg-purple-100 text-purple-700'
-            },
-            {
                 id: 'coupon_bookmark',
                 type: 'coupon',
-                name: '實體書籤兌換券',
-                desc: '可至學校圖書館或班級老師處兌換「布可探險島限量造型書籤」一枚！',
-                cost: 90,
+                name: '實體精美書籤兌換券',
+                desc: '憑雲端兌換紀錄可向老師或圖書館領取「布可探險島限量造型書籤」一枚！',
+                cost: 80,
                 icon: '🔖',
                 badgeColor: 'bg-sky-100 text-sky-700'
             },
@@ -1182,89 +1288,426 @@
                 id: 'coupon_homework',
                 type: 'coupon',
                 name: '免寫小作業券',
-                desc: '憑此榮譽券可向老師申請免寫一次生字或指定小作業！',
-                cost: 150,
+                desc: '榮譽獎勵！憑此雲端兌換紀錄可向導師申請免寫一次指定生字或小作業！',
+                cost: 100,
                 icon: '🎫',
                 badgeColor: 'bg-emerald-100 text-emerald-700'
-            },
-            {
-                id: 'coupon_cert',
-                type: 'coupon',
-                name: '布可大博士榮譽獎狀',
-                desc: '頒發專屬榮譽獎狀，認證你的超強閱讀實力！',
-                cost: 200,
-                icon: '📜',
-                badgeColor: 'bg-orange-100 text-orange-700'
             }
         ];
 
+        const BASE_AVATARS = ['🦊', '🐰', '🐻', '🦉', '🐱', '🐶', '🐼', '🐨', '🦁'];
+
         // =========================================================================
-        // 2. LocalStorage 狀態管理與等級系統
+        // 2. 內建單機展示測試帳號庫 & 目前登入學生狀態管理
         // =========================================================================
-        const STORAGE_KEY = 'book_adventure_island_v1';
-        const DEFAULT_STATE = {
-            name: '小探險家',
-            energy: 60, // 初始贈送 60 點能量，方便立即體驗或兌換 3D 噴火龍
-            totalEarnedEnergy: 60,
-            avatar: '🦊',
-            unlockedAvatars: ['🦊', '🐰', '🐻', '🦉'],
-            activeFrame: 'frame-default',
-            unlockedFrames: ['frame-default'],
-            completedBooks: [],
-            unlockedBadges: [],
-            redeemedCoupons: [],
-            reflections: [
-                {
-                    id: 'demo_ref_1',
-                    bookTitle: '安平古堡的紅磚秘密',
-                    content: '原來台南安平古堡四百年前叫做熱蘭遮城，而且以前的紅磚牆是用糯米汁跟牡蠣殼灰黏起來的，超酷！',
-                    date: '2026/12/08'
+        const INITIAL_DEMO_STUDENTS = {
+            's101': {
+                username: 's101',
+                password: '1234',
+                className: '三年一班',
+                seatNo: '1',
+                studentName: '陳小安',
+                energy: 110,
+                exp: 170,
+                state: {
+                    completedBooks: ['book_1', 'book_5', 'book_7'],
+                    redeemedRewards: [
+                        { id: 'dragon_pet', name: '3D 噴火龍夥伴：小雷', icon: '🐲', date: '2026/12/08' }
+                    ],
+                    journals: [
+                        {
+                            id: 'j_101',
+                            bookTitle: '安平古堡的時光紅磚',
+                            content: '原來安平古堡四百年前叫做熱蘭遮城，古人用糯米汁和牡蠣殼灰就能把紅磚黏得超級堅固！',
+                            date: '2026/12/08'
+                        }
+                    ],
+                    avatar: '🐲',
+                    equippedFrame: false,
+                    dragonActive: true
                 }
-            ]
+            },
+            's102': {
+                username: 's102',
+                password: '1234',
+                className: '三年一班',
+                seatNo: '2',
+                studentName: '林小宇',
+                energy: 50,
+                exp: 0,
+                state: {
+                    completedBooks: [],
+                    redeemedRewards: [],
+                    journals: [],
+                    avatar: '🦊',
+                    equippedFrame: false,
+                    dragonActive: false
+                }
+            }
         };
 
-        let appState = loadState();
+        let currentStudent = null; // 登入成功後載入的學生完整物件
 
-        function loadState() {
+        function getDemoDatabase() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
-            } catch (e) {
-                console.error('讀取進度失敗:', e);
-            }
-            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                const raw = localStorage.getItem(DEMO_DB_STORAGE_KEY);
+                if (raw) return { ...INITIAL_DEMO_STUDENTS, ...JSON.parse(raw) };
+            } catch (e) { console.error(e); }
+            return JSON.parse(JSON.stringify(INITIAL_DEMO_STUDENTS));
         }
 
-        function saveState() {
+        function saveToDemoDatabase(studentObj) {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                checkBadges();
-                updateHeaderUI();
-                sync3DWorldWithState();
-            } catch (e) {
-                console.error('儲存進度失敗:', e);
-            }
+                const db = getDemoDatabase();
+                const existing = db[studentObj.username] || {};
+                db[studentObj.username] = {
+                    ...existing,
+                    ...studentObj,
+                    password: existing.password || '1234'
+                };
+                localStorage.setItem(DEMO_DB_STORAGE_KEY, JSON.stringify(db));
+            } catch (e) { console.error(e); }
         }
 
-        function getExplorerRank(count) {
-            if (count >= 8) return { lv: 5, title: '布可大博士', progress: 100 };
-            if (count >= 6) return { lv: 4, title: '黃金領航員', progress: 75 + ((count - 6) / 2) * 25 };
-            if (count >= 4) return { lv: 3, title: '資深探險家', progress: 50 + ((count - 4) / 2) * 25 };
-            if (count >= 2) return { lv: 2, title: '勇敢水手長', progress: 25 + ((count - 2) / 2) * 25 };
-            return { lv: 1, title: '見習小水手', progress: 15 + count * 10 };
+        // 確保雲端回傳的 student.state 欄位結構完整安全
+        function normalizeStudentRecord(stu) {
+            const st = stu.state && typeof stu.state === 'object' ? stu.state : {};
+            return {
+                username: String(stu.username || ''),
+                className: String(stu.className || '探險班'),
+                seatNo: String(stu.seatNo || '1'),
+                studentName: String(stu.studentName || stu.username || '小探險家'),
+                energy: Number(stu.energy) || 0,
+                exp: Number(stu.exp) || 0,
+                state: {
+                    completedBooks: Array.isArray(st.completedBooks) ? st.completedBooks : [],
+                    redeemedRewards: Array.isArray(st.redeemedRewards) ? st.redeemedRewards : [],
+                    journals: Array.isArray(st.journals) ? st.journals : [],
+                    avatar: st.avatar || '🦊',
+                    equippedFrame: Boolean(st.equippedFrame),
+                    dragonActive: Boolean(st.dragonActive)
+                }
+            };
+        }
+
+        // 等級稱號計算：見習小水手 -> 尋寶探險家 -> 知識領航員 -> 布可大博士
+        function getExplorerRank(exp, completedCount) {
+            if (completedCount >= 8 || exp >= 380) return { lv: 4, title: '布可大博士', progress: 100 };
+            if (completedCount >= 5 || exp >= 230) return { lv: 3, title: '知識領航員', progress: Math.min(98, 66 + ((exp - 200) / 180) * 34) };
+            if (completedCount >= 2 || exp >= 100) return { lv: 2, title: '尋寶探險家', progress: Math.min(66, 33 + ((exp - 80) / 150) * 33) };
+            return { lv: 1, title: '見習小水手', progress: Math.max(12, Math.min(33, (exp / 100) * 33)) };
+        }
+
+        function computeUnlockedBadges(stu) {
+            if (!stu) return [];
+            const badges = [];
+            const done = stu.state.completedBooks;
+            if (done.length >= 1) badges.push('badge_first');
+            if (done.length >= BOOKS.length) badges.push('badge_master');
+            if (stu.state.journals.length >= 1) badges.push('badge_writer');
+            if (stu.exp >= 200) badges.push('badge_collector');
+
+            ISLANDS.forEach(isl => {
+                const ids = BOOKS.filter(b => b.islandId === isl.id).map(b => b.id);
+                if (ids.every(id => done.includes(id))) badges.push(isl.badgeId);
+            });
+            return badges;
         }
 
         // =========================================================================
-        // 3. Three.js 3D 探險世界引擎 (海洋、四大主題島、知識燈塔光束、小船與 3D 噴火龍)
+        // 3. 無 CORS 錯誤的 Google Apps Script 雙向通訊協定 (Login & SaveProgress)
+        // =========================================================================
+        async function callGasApi(payload) {
+            const apiUrl = getActiveGasApiUrl();
+            // 使用 text/plain;charset=utf-8 避免瀏覽器觸發 CORS OPTIONS Preflight
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP 連線錯誤 (${response.status})`);
+            }
+            return await response.json();
+        }
+
+        function setCloudSyncStatus(mode, customLabel) {
+            const badge = document.getElementById('cloud-sync-badge');
+            const icon = document.getElementById('cloud-sync-icon');
+            const text = document.getElementById('cloud-sync-text');
+            if (!badge) return;
+
+            if (mode === 'syncing') {
+                badge.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-sky-100 text-sky-800 border border-sky-300 transition';
+                icon.textContent = '🔄';
+                text.textContent = customLabel || '雲端同步中...';
+            } else if (mode === 'synced') {
+                badge.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 hover:brightness-95 transition';
+                icon.textContent = '☁️';
+                text.textContent = customLabel || '雲端已同步';
+            } else if (mode === 'demo') {
+                badge.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300 hover:brightness-95 transition';
+                icon.textContent = '💾';
+                text.textContent = customLabel || '本機展示存檔';
+            } else if (mode === 'error') {
+                badge.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300 transition';
+                icon.textContent = '⚠️';
+                text.textContent = customLabel || '同步失敗(點擊重試)';
+            }
+        }
+
+        function updateLoginModeUI() {
+            const apiUrl = getActiveGasApiUrl();
+            const badge = document.getElementById('login-mode-badge');
+            const demoPanel = document.getElementById('demo-accounts-panel');
+
+            if (apiUrl) {
+                badge.className = 'cursor-pointer inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 hover:brightness-95 transition';
+                badge.innerHTML = '<span>🟢 已連結 Google 試算表雲端資料庫</span>';
+                if (demoPanel) demoPanel.classList.add('hidden');
+            } else {
+                badge.className = 'cursor-pointer inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 hover:brightness-95 transition';
+                badge.innerHTML = '<span>🟡 單機展示模式（點擊下方齒輪可貼上 Google 試算表網址）</span>';
+                if (demoPanel) demoPanel.classList.remove('hidden');
+            }
+        }
+
+        // 開啟 / 儲存 GAS 網址設定彈窗
+        function openGasConfigModal() {
+            document.getElementById('gas-url-input').value = getActiveGasApiUrl();
+            document.getElementById('gas-config-modal').classList.remove('hidden');
+        }
+        function closeGasConfigModal() {
+            document.getElementById('gas-config-modal').classList.add('hidden');
+        }
+        function saveGasUrlConfig() {
+            const val = document.getElementById('gas-url-input').value.trim();
+            if (val && !val.startsWith('https://script.google.com/')) {
+                showToast('⚠️ 網址格式請確認為 https://script.google.com/... 開頭喔！');
+                return;
+            }
+            if (val) {
+                localStorage.setItem(GAS_URL_STORAGE_KEY, val);
+                showToast('🟢 已儲存 Google 試算表雲端資料庫網址！');
+            } else {
+                localStorage.removeItem(GAS_URL_STORAGE_KEY);
+                showToast('🟡 已切換為單機展示模式');
+            }
+            updateLoginModeUI();
+            closeGasConfigModal();
+        }
+        function clearGasUrlConfig() {
+            localStorage.removeItem(GAS_URL_STORAGE_KEY);
+            document.getElementById('gas-url-input').value = '';
+            updateLoginModeUI();
+            closeGasConfigModal();
+            showToast('🟡 已清除自訂網址，切回單機展示模式');
+        }
+
+        // 登入表單輔助功能
+        function togglePasswordVisibility() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('pwd-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'ph-bold ph-eye-slash text-lg';
+            } else {
+                input.type = 'password';
+                icon.className = 'ph-bold ph-eye text-lg';
+            }
+        }
+
+        function fillDemoAccount(u, p) {
+            document.getElementById('login-username').value = u;
+            document.getElementById('login-password').value = p;
+            document.getElementById('login-error-box').classList.add('hidden');
+        }
+
+        // 執行登入檢核 (action: "login")
+        async function handleLoginSubmit(e) {
+            if (e) e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const remember = document.getElementById('login-remember').checked;
+            const errBox = document.getElementById('login-error-box');
+            const errText = document.getElementById('login-error-text');
+            const btn = document.getElementById('login-submit-btn');
+
+            if (!username || !password) return;
+
+            errBox.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin text-xl"></i> 正在檢核通行證並載入進度...';
+
+            const apiUrl = getActiveGasApiUrl();
+
+            try {
+                if (apiUrl) {
+                    // 正式呼叫 Google Apps Script 檢核帳號密碼
+                    const res = await callGasApi({
+                        action: 'login',
+                        username: username,
+                        password: password
+                    });
+
+                    if (!res || !res.success) {
+                        throw new Error((res && res.message) ? res.message : '帳號或密碼錯誤，請重新確認！');
+                    }
+
+                    currentStudent = normalizeStudentRecord(res.student);
+                    setCloudSyncStatus('synced', '雲端已同步');
+                } else {
+                    // 單機展示模式檢核
+                    await new Promise(r => setTimeout(r, 350));
+                    const db = getDemoDatabase();
+                    const found = db[username];
+                    if (!found || String(found.password) !== String(password)) {
+                        throw new Error('單機展示模式：帳號或密碼錯誤（測試帳號 s101 或 s102，密碼 1234）');
+                    }
+                    currentStudent = normalizeStudentRecord(found);
+                    setCloudSyncStatus('demo', '單機展示存檔');
+                }
+
+                // 記住登入狀態（方便重新整理自動帶入）
+                if (remember) {
+                    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+                        username: username,
+                        password: password,
+                        cachedStudent: currentStudent
+                    }));
+                } else {
+                    localStorage.removeItem(SESSION_STORAGE_KEY);
+                }
+
+                onStudentLoginSuccess();
+            } catch (err) {
+                errText.textContent = err.message || '連線失敗，請檢查網路或雲端資料庫網址設定';
+                errBox.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ph-fill ph-rocket-launch text-xl"></i> 登入並登陸 3D 探險島！';
+            }
+        }
+
+        function onStudentLoginSuccess() {
+            document.getElementById('login-overlay').classList.add('hidden');
+            document.getElementById('login-password').value = '';
+            closeIslandDrawer();
+            updateHeaderUI();
+            renderIslandsMap();
+            sync3DWorldWithState();
+            flyToIsland('overview');
+            showToast(`🎉 歡迎回來，${currentStudent.className} ${currentStudent.studentName}！已載入你的島嶼紀錄！`);
+        }
+
+        function logoutStudent() {
+            stopStorySpeech();
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            currentStudent = null;
+            // 重置 3D 場景燈塔與噴火龍為未點亮初始狀態
+            sync3DWorldWithState();
+            closeIslandDrawer();
+            switchTab('map');
+            updateLoginModeUI();
+            document.getElementById('login-overlay').classList.remove('hidden');
+            showToast('👋 已安全登出探險家帳號！');
+        }
+
+        // 雲端自動存檔 (action: "saveProgress")
+        async function saveProgressToCloud(logEntry = null) {
+            if (!currentStudent) return;
+
+            // 更新本地快取與單機展示庫
+            const savedSessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
+            if (savedSessionRaw) {
+                try {
+                    const parsed = JSON.parse(savedSessionRaw);
+                    parsed.cachedStudent = currentStudent;
+                    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(parsed));
+                } catch (e) {}
+            }
+
+            const apiUrl = getActiveGasApiUrl();
+            if (!apiUrl) {
+                saveToDemoDatabase(currentStudent);
+                setCloudSyncStatus('demo', '單機已儲存');
+                return;
+            }
+
+            setCloudSyncStatus('syncing', '同步中...');
+            const completedTitles = currentStudent.state.completedBooks
+                .map(id => BOOKS.find(b => b.id === id)?.title || id)
+                .join('、');
+
+            try {
+                const res = await callGasApi({
+                    action: 'saveProgress',
+                    username: currentStudent.username,
+                    energy: currentStudent.energy,
+                    exp: currentStudent.exp,
+                    completedTitles: completedTitles,
+                    state: currentStudent.state,
+                    logEntry: logEntry
+                });
+
+                if (res && res.success) {
+                    setCloudSyncStatus('synced', '雲端已同步');
+                } else {
+                    throw new Error(res?.message || '儲存回傳失敗');
+                }
+            } catch (err) {
+                console.error('雲端同步失敗:', err);
+                setCloudSyncStatus('error', '同步失敗(點此重試)');
+                showToast('⚠️ 雲端試算表同步暫時失敗，可點擊右上角雲端徽章重試');
+            }
+        }
+
+        function manualCloudSync() {
+            if (!currentStudent) return;
+            if (!getActiveGasApiUrl()) {
+                openGasConfigModal();
+                return;
+            }
+            saveProgressToCloud({
+                actionType: '手動同步',
+                itemName: '探險進度手動備份',
+                scoreOrCost: `${currentStudent.energy}能量`,
+                reflection: ''
+            });
+            showToast('🔄 正在將最新進度同步至 Google 試算表...');
+        }
+
+        // 若有勾選「記住登入狀態」，重新整理時自動檢核並載入最新雲端資料
+        async function tryAutoRestoreSession() {
+            updateLoginModeUI();
+            const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+            if (!raw) return;
+
+            try {
+                const session = JSON.parse(raw);
+                if (!session.username || !session.password) return;
+                document.getElementById('login-username').value = session.username;
+                document.getElementById('login-password').value = session.password;
+                await handleLoginSubmit(null);
+            } catch (e) {
+                console.error('自動登入失敗:', e);
+            }
+        }
+
+        // =========================================================================
+        // 4. Three.js 3D 探險世界引擎 (海洋、四大主題島、8 座燈塔、小船與 3D 噴火龍)
         // =========================================================================
         let scene, camera, renderer, controls;
         let oceanMesh, boatGroup, dragonGroup;
         let cloudsList = [];
-        let rotatingParts = []; // 齒輪、行星環、風車等旋轉物件
-        let lighthouseObjects = {}; // bookId -> { group, lampMat, beamMesh, pointLight, ringMesh }
-        let interactiveMeshes = []; // 供 Raycaster 偵測點擊
-        let celebrationBursts = []; // 過關時的 3D 慶祝粒子
-        let cameraFlight = null; // 鏡頭平滑飛行目標 { targetPos, targetLookAt }
+        let rotatingParts = [];
+        let lighthouseObjects = {};
+        let interactiveMeshes = [];
+        let celebrationBursts = [];
+        let cameraFlight = null;
         let raycaster, mouse;
 
         function init3DWorld() {
@@ -1287,16 +1730,14 @@
             renderer.shadowMap.enabled = true;
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-            // OrbitControls 滑鼠旋轉與縮放
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
             controls.dampingFactor = 0.06;
-            controls.maxPolarAngle = Math.PI / 2.15; // 防止穿入海平面以下
+            controls.maxPolarAngle = Math.PI / 2.15;
             controls.minDistance = 12;
             controls.maxDistance = 85;
             controls.target.set(0, 1, 1);
 
-            // 溫暖陽光與環境光
             const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0x38BDF8, 0.78);
             scene.add(hemiLight);
 
@@ -1311,36 +1752,24 @@
             dirLight.shadow.camera.bottom = -40;
             scene.add(dirLight);
 
-            // 建立蔚藍動態海洋
             createOcean();
-            // 建立漂浮白雲與環繞星光粒子
             createCloudsAndParticles();
-            // 建立航行探險小船
             createSailingBoat();
-            // 建立四大 3D 主題島嶼與 8 座知識燈塔
             buildAllIslandsAndLighthouses();
-            // 建立 3D 噴火龍夥伴（依兌換狀態顯示）
             create3DDragonCompanion();
 
-            // 滑鼠點擊與懸停互動 (Raycaster)
             raycaster = new THREE.Raycaster();
             mouse = new THREE.Vector2();
             setup3DInteractions(canvas);
 
-            // 視窗尺寸自適應
             window.addEventListener('resize', onWindowResize3D);
-
-            // 同步存檔燈塔點亮狀態
             sync3DWorldWithState();
-
-            // 啟動動畫迴圈
             animate3D();
         }
 
         function createOcean() {
             const geo = new THREE.PlaneGeometry(220, 220, 48, 48);
             geo.rotateX(-Math.PI / 2);
-            // 儲存初始頂點供波浪起伏計算
             const posAttr = geo.attributes.position;
             geo.userData.origY = [];
             for (let i = 0; i < posAttr.count; i++) {
@@ -1361,13 +1790,12 @@
         }
 
         function createCloudsAndParticles() {
-            // 童趣低多邊形漂浮雲朵
             const cloudMat = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
-            const cloudCoords = [
+            const coords = [
                 [-26, 16, -24], [22, 18, -26], [0, 19, -20],
                 [-28, 15, 18], [28, 17, 20], [-4, 17, 26]
             ];
-            cloudCoords.forEach((c, idx) => {
+            coords.forEach((c, idx) => {
                 const cg = new THREE.Group();
                 const s1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2, 1), cloudMat);
                 const s2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 1), cloudMat);
@@ -1381,7 +1809,6 @@
                 cloudsList.push(cg);
             });
 
-            // 環繞海面上的魔法螢光粒子
             const pCount = 140;
             const pGeo = new THREE.BufferGeometry();
             const positions = new Float32Array(pCount * 3);
@@ -1399,7 +1826,6 @@
 
         function createSailingBoat() {
             boatGroup = new THREE.Group();
-            // 船身
             const hull = new THREE.Mesh(
                 new THREE.CylinderGeometry(1.6, 0.9, 1.1, 6),
                 new THREE.MeshLambertMaterial({ color: 0xD97706 })
@@ -1408,7 +1834,6 @@
             hull.position.y = 0.4;
             boatGroup.add(hull);
 
-            // 船桅與白帆
             const mast = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.08, 0.08, 3.2),
                 new THREE.MeshLambertMaterial({ color: 0x78350F })
@@ -1424,7 +1849,6 @@
             sail.rotation.z = -0.1;
             boatGroup.add(sail);
 
-            // 小紅旗
             const flag = new THREE.Mesh(
                 new THREE.BoxGeometry(0.6, 0.3, 0.08),
                 new THREE.MeshLambertMaterial({ color: 0xF43F5E })
@@ -1435,10 +1859,8 @@
             scene.add(boatGroup);
         }
 
-        // 建立島嶼共用基座
         function createIslandBase(topColor, rockColor) {
             const group = new THREE.Group();
-            // 下層岩石倒圓錐
             const rock = new THREE.Mesh(
                 new THREE.CylinderGeometry(7.2, 4.2, 3.2, 10),
                 new THREE.MeshLambertMaterial({ color: rockColor, flatShading: true })
@@ -1448,7 +1870,6 @@
             rock.receiveShadow = true;
             group.add(rock);
 
-            // 沙灘外圈
             const sand = new THREE.Mesh(
                 new THREE.CylinderGeometry(7.6, 7.2, 0.6, 12),
                 new THREE.MeshLambertMaterial({ color: 0xFDE68A, flatShading: true })
@@ -1457,7 +1878,6 @@
             sand.receiveShadow = true;
             group.add(sand);
 
-            // 上層主題草地/地面
             const top = new THREE.Mesh(
                 new THREE.CylinderGeometry(6.9, 7.3, 0.8, 12),
                 new THREE.MeshLambertMaterial({ color: topColor, flatShading: true })
@@ -1480,17 +1900,14 @@
                 const { group, topMesh } = createIslandBase(topColor, rockColor);
                 group.position.set(island.pos.x, island.pos.y, island.pos.z);
 
-                // 註冊島嶼點擊事件
-                topMesh.userData = { type: 'island', islandId: island.id, label: `🏝️ ${island.name}（點擊查看任務）` };
+                topMesh.userData = { type: 'island', islandId: island.id, label: `🏝️ ${island.name}（點擊查看島嶼繪本）` };
                 interactiveMeshes.push(topMesh);
 
-                // 依四大主題添加獨特 3D 建築地標
                 if (island.id === 'forest') buildForestDecor(group);
                 if (island.id === 'space') buildSpaceDecor(group);
                 if (island.id === 'history') buildHistoryAnpingFortDecor(group);
                 if (island.id === 'picturebook') buildPicturebookDecor(group);
 
-                // 在島嶼上建立對應書籍的 3D 知識燈塔
                 const islandBooks = BOOKS.filter(b => b.islandId === island.id);
                 islandBooks.forEach(book => {
                     const lh = create3DLighthouse(book);
@@ -1502,13 +1919,8 @@
             });
         }
 
-        // (1) 奇幻森林島：魔法巨木與紅白蘑菇
         function buildForestDecor(group) {
-            // 中央魔法神木
-            const trunk = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.7, 1.1, 3.2, 7),
-                new THREE.MeshLambertMaterial({ color: 0x78350F })
-            );
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.1, 3.2, 7), new THREE.MeshLambertMaterial({ color: 0x78350F }));
             trunk.position.set(0, 3.1, -1.2);
             trunk.castShadow = true;
             group.add(trunk);
@@ -1521,7 +1933,6 @@
                 group.add(cone);
             });
 
-            // 小松樹群與可愛紅蘑菇
             [[-3.2, -2.5], [3.0, -2.2]].forEach(p => {
                 const st = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.2, 6), new THREE.MeshLambertMaterial({ color: 0x78350F }));
                 st.position.set(p[0], 2.2, p[1]);
@@ -1530,7 +1941,6 @@
                 group.add(st, sc);
             });
 
-            // 魔法蘑菇
             [[-1.8, 0.5], [2.0, -0.2]].forEach(m => {
                 const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.7, 8), new THREE.MeshLambertMaterial({ color: 0xFFFBEB }));
                 stem.position.set(m[0], 2.0, m[1]);
@@ -1540,9 +1950,7 @@
             });
         }
 
-        // (2) 科學太空站：科幻圓頂基地、小火箭與環繞行星環
         function buildSpaceDecor(group) {
-            // 科幻銀白圓頂基地
             const dome = new THREE.Mesh(
                 new THREE.SphereGeometry(2.3, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
                 new THREE.MeshPhongMaterial({ color: 0xE0F2FE, shininess: 90 })
@@ -1550,7 +1958,6 @@
             dome.position.set(-0.8, 1.7, -1.2);
             group.add(dome);
 
-            // 環繞太空基地的發光行星環
             const ring = new THREE.Mesh(
                 new THREE.TorusGeometry(3.5, 0.14, 8, 36),
                 new THREE.MeshBasicMaterial({ color: 0x38BDF8 })
@@ -1560,7 +1967,6 @@
             group.add(ring);
             rotatingParts.push({ mesh: ring, axis: 'z', speed: 0.02 });
 
-            // 直立探險小火箭
             const rocket = new THREE.Group();
             const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 2.8, 12), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
             const nose = new THREE.Mesh(new THREE.ConeGeometry(0.56, 1.2, 12), new THREE.MeshLambertMaterial({ color: 0xEF4444 }));
@@ -1572,10 +1978,8 @@
             group.add(rocket);
         }
 
-        // (3) 歷史時光機：台南安平古堡紅磚階梯城牆、白色瞭望塔與金色時光齒輪
         function buildHistoryAnpingFortDecor(group) {
-            const brickMat = new THREE.MeshLambertMaterial({ color: 0xB91C1C }); // 安平古堡紅磚色
-            // 雙層紅磚古堡城台
+            const brickMat = new THREE.MeshLambertMaterial({ color: 0xB91C1C });
             const tier1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.2, 3.6), brickMat);
             tier1.position.set(0, 2.3, -1.4);
             tier1.castShadow = true;
@@ -1584,27 +1988,16 @@
             tier2.castShadow = true;
             group.add(tier1, tier2);
 
-            // 安平古堡經典白色瞭望高塔與橘紅塔頂
-            const whiteTower = new THREE.Mesh(
-                new THREE.BoxGeometry(1.3, 3.2, 1.3),
-                new THREE.MeshLambertMaterial({ color: 0xF8FAFC })
-            );
+            const whiteTower = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3.2, 1.3), new THREE.MeshLambertMaterial({ color: 0xF8FAFC }));
             whiteTower.position.set(0, 5.4, -1.4);
             whiteTower.castShadow = true;
-            const towerRoof = new THREE.Mesh(
-                new THREE.ConeGeometry(1.15, 1.0, 4),
-                new THREE.MeshLambertMaterial({ color: 0xEA580C })
-            );
+            const towerRoof = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.0, 4), new THREE.MeshLambertMaterial({ color: 0xEA580C }));
             towerRoof.position.set(0, 7.5, -1.4);
             towerRoof.rotation.y = Math.PI / 4;
             group.add(whiteTower, towerRoof);
 
-            // 旋轉的金色時光大齒輪
             const gearGroup = new THREE.Group();
-            const gearRing = new THREE.Mesh(
-                new THREE.TorusGeometry(1.5, 0.25, 8, 16),
-                new THREE.MeshPhongMaterial({ color: 0xFBBF24, shininess: 80 })
-            );
+            const gearRing = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.25, 8, 16), new THREE.MeshPhongMaterial({ color: 0xFBBF24, shininess: 80 }));
             gearGroup.add(gearRing);
             for (let i = 0; i < 8; i++) {
                 const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.5, 0.3), new THREE.MeshLambertMaterial({ color: 0xF59E0B }));
@@ -1618,34 +2011,20 @@
             rotatingParts.push({ mesh: gearGroup, axis: 'z', speed: -0.015 });
         }
 
-        // (4) 繪本魔法屋：童話尖頂魔法小屋與繽紛糖果樹
         function buildPicturebookDecor(group) {
-            // 魔法圓柱小屋
-            const walls = new THREE.Mesh(
-                new THREE.CylinderGeometry(1.7, 1.9, 2.4, 12),
-                new THREE.MeshLambertMaterial({ color: 0xFFFBEB })
-            );
+            const walls = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 2.4, 12), new THREE.MeshLambertMaterial({ color: 0xFFFBEB }));
             walls.position.set(0, 2.9, -1.3);
             walls.castShadow = true;
 
-            // 巫師紫紅尖頂屋頂
-            const roof = new THREE.Mesh(
-                new THREE.ConeGeometry(2.5, 2.8, 12),
-                new THREE.MeshLambertMaterial({ color: 0x8B5CF6, flatShading: true })
-            );
+            const roof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 2.8, 12), new THREE.MeshLambertMaterial({ color: 0x8B5CF6, flatShading: true }));
             roof.position.set(0, 5.4, -1.3);
             roof.rotation.z = 0.08;
             roof.castShadow = true;
 
-            // 小木門
-            const door = new THREE.Mesh(
-                new THREE.BoxGeometry(0.8, 1.2, 0.3),
-                new THREE.MeshLambertMaterial({ color: 0xF59E0B })
-            );
+            const door = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.3), new THREE.MeshLambertMaterial({ color: 0xF59E0B }));
             door.position.set(0, 2.3, 0.45);
             group.add(walls, roof, door);
 
-            // 彩色氣球糖果樹
             const colors = [0x38BDF8, 0xFBBF24, 0x34D399];
             colors.forEach((col, idx) => {
                 const ball = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 12), new THREE.MeshLambertMaterial({ color: col }));
@@ -1654,78 +2033,55 @@
             });
         }
 
-        // 建立 3D「知識燈塔」與金色旋轉光束
         function create3DLighthouse(book) {
             const lhGroup = new THREE.Group();
-
-            // 燈塔基座與塔身
-            const towerMat = new THREE.MeshLambertMaterial({ color: 0xF8FAFC });
-            const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.72, 2.8, 10), towerMat);
+            const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.72, 2.8, 10), new THREE.MeshLambertMaterial({ color: 0xF8FAFC }));
             tower.position.y = 1.4;
             tower.castShadow = true;
             lhGroup.add(tower);
 
-            // 紅色腰帶環
-            const stripe = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.55, 0.62, 0.55, 10),
-                new THREE.MeshLambertMaterial({ color: 0xEF4444 })
-            );
+            const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 0.55, 10), new THREE.MeshLambertMaterial({ color: 0xEF4444 }));
             stripe.position.y = 1.4;
             lhGroup.add(stripe);
 
-            // 燈室（未過關暗灰藍，過關後發亮金黃）
-            const lampMat = new THREE.MeshStandardMaterial({
-                color: 0x94A3B8,
-                emissive: 0x000000,
-                emissiveIntensity: 0,
-                roughness: 0.2
-            });
+            const lampMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, emissive: 0x000000, emissiveIntensity: 0, roughness: 0.2 });
             const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.65, 10), lampMat);
             lamp.position.y = 3.05;
             lhGroup.add(lamp);
 
-            // 燈塔尖頂
-            const cap = new THREE.Mesh(
-                new THREE.ConeGeometry(0.56, 0.7, 10),
-                new THREE.MeshLambertMaterial({ color: 0xDC2626 })
-            );
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.7, 10), new THREE.MeshLambertMaterial({ color: 0xDC2626 }));
             cap.position.y = 3.7;
             lhGroup.add(cap);
 
-            // 底部互動光圈環
             const ringMat = new THREE.MeshBasicMaterial({ color: 0xCBD5E1, side: THREE.DoubleSide });
             const ringMesh = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.15, 20), ringMat);
             ringMesh.rotation.x = -Math.PI / 2;
             ringMesh.position.y = 0.08;
             lhGroup.add(ringMesh);
 
-            // 金色旋轉光束 Pivot（過關後才顯示）
             const beamPivot = new THREE.Group();
             beamPivot.position.y = 3.05;
-
             const beamGeo = new THREE.ConeGeometry(1.8, 9.5, 16, 1, true);
             beamGeo.translate(0, -4.75, 0);
             beamGeo.rotateX(-Math.PI / 2);
             const beamMat = new THREE.MeshBasicMaterial({
                 color: 0xFDE047,
                 transparent: true,
-                opacity: 0.36,
+                opacity: 0.38,
                 side: THREE.DoubleSide,
                 depthWrite: false
             });
             const beam1 = new THREE.Mesh(beamGeo, beamMat);
             const beam2 = beam1.clone();
-            beam2.rotation.y = Math.PI; // 雙向燈塔光束
+            beam2.rotation.y = Math.PI;
             beamPivot.add(beam1, beam2);
             beamPivot.visible = false;
             lhGroup.add(beamPivot);
 
-            // 點光源
             const pointLight = new THREE.PointLight(0xFBBF24, 0, 10);
             pointLight.position.y = 3.2;
             lhGroup.add(pointLight);
 
-            // 透明點擊碰撞體（放大感應範圍讓小朋友好點擊）
             const hitBox = new THREE.Mesh(
                 new THREE.CylinderGeometry(1.25, 1.25, 4.4, 8),
                 new THREE.MeshBasicMaterial({ visible: false })
@@ -1735,47 +2091,34 @@
                 type: 'lighthouse',
                 bookId: book.id,
                 islandId: book.islandId,
-                label: `🗼 知識燈塔：《${book.title}》（點擊挑戰）`
+                label: `🗼 知識燈塔：《${book.title}》`
             };
             lhGroup.add(hitBox);
             interactiveMeshes.push(hitBox);
 
-            lighthouseObjects[book.id] = {
-                group: lhGroup,
-                lampMat,
-                beamPivot,
-                pointLight,
-                ringMat,
-                hitBox
-            };
-
+            lighthouseObjects[book.id] = { group: lhGroup, lampMat, beamPivot, pointLight, ringMat, hitBox };
             return lhGroup;
         }
 
-        // 建立 3D 噴火龍夥伴「小雷」（兌換後在天空盤旋拍翅）
         function create3DDragonCompanion() {
             dragonGroup = new THREE.Group();
             const redMat = new THREE.MeshLambertMaterial({ color: 0xF43F5E });
             const bellyMat = new THREE.MeshLambertMaterial({ color: 0xFBBF24 });
 
-            // 圓滾滾身體與頭部
             const body = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 10), redMat);
             body.scale.set(1.3, 0.95, 0.95);
             const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 10), redMat);
             head.position.set(1.05, 0.45, 0);
 
-            // 金色小角
             const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 6), bellyMat);
             hornL.position.set(0.95, 1.0, 0.25);
             const hornR = hornL.clone();
             hornR.position.z = -0.25;
 
-            // 尾巴
             const tail = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.4, 8), redMat);
             tail.rotation.z = Math.PI / 2.2;
             tail.position.set(-1.4, 0.1, 0);
 
-            // 左右拍動翅膀
             const wingGeo = new THREE.BoxGeometry(0.9, 0.08, 1.6);
             wingGeo.translate(0, 0, 0.8);
             const wingL = new THREE.Mesh(wingGeo, bellyMat);
@@ -1786,24 +2129,20 @@
 
             dragonGroup.add(body, head, hornL, hornR, tail, wingL, wingR);
             dragonGroup.userData = { wingL, wingR };
-            dragonGroup.visible = false; // 兌換後自動開啟
+            dragonGroup.visible = false;
             scene.add(dragonGroup);
         }
 
-        // 過關點亮燈塔時的 3D 金色慶祝粒子爆發
         function spawn3DCelebration(bookId) {
             const lh = lighthouseObjects[bookId];
             if (!lh || !scene) return;
-
             const worldPos = new THREE.Vector3();
             lh.group.getWorldPosition(worldPos);
             worldPos.y += 3.5;
 
-            const count = 36;
             const burstGroup = new THREE.Group();
             const colors = [0xFBBF24, 0x34D399, 0x38BDF8, 0xFB7185];
-
-            for (let i = 0; i < count; i++) {
+            for (let i = 0; i < 36; i++) {
                 const p = new THREE.Mesh(
                     new THREE.OctahedronGeometry(0.28, 0),
                     new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
@@ -1821,13 +2160,16 @@
             celebrationBursts.push(burstGroup);
         }
 
-        // 將存檔狀態同步至 3D 世界（點亮燈塔、開啟旋轉光束、顯示 3D 噴火龍）
+        // ★ 3D 場景與目前登入學生資料即時連動（切換帳號立即更新燈塔與 3D 噴火龍）
         function sync3DWorldWithState() {
             if (!scene) return;
+            const completed = currentStudent ? currentStudent.state.completedBooks : [];
+            const dragonOn = currentStudent ? Boolean(currentStudent.state.dragonActive) : false;
+
             BOOKS.forEach(book => {
                 const lh = lighthouseObjects[book.id];
                 if (!lh) return;
-                const isLit = appState.completedBooks.includes(book.id);
+                const isLit = completed.includes(book.id);
                 if (isLit) {
                     lh.lampMat.color.setHex(0xFEF08A);
                     lh.lampMat.emissive.setHex(0xF59E0B);
@@ -1835,7 +2177,7 @@
                     lh.beamPivot.visible = true;
                     lh.pointLight.intensity = 1.6;
                     lh.ringMat.color.setHex(0xFBBF24);
-                    lh.hitBox.userData.label = `✨ 已點亮：《${book.title}》（點擊重溫）`;
+                    lh.hitBox.userData.label = `✨ 已點亮：《${book.title}》（點擊重溫繪本）`;
                 } else {
                     lh.lampMat.color.setHex(0x94A3B8);
                     lh.lampMat.emissive.setHex(0x000000);
@@ -1843,20 +2185,16 @@
                     lh.beamPivot.visible = false;
                     lh.pointLight.intensity = 0;
                     lh.ringMat.color.setHex(0xCBD5E1);
-                    lh.hitBox.userData.label = `🗼 待點亮燈塔：《${book.title}》（點擊挑戰）`;
+                    lh.hitBox.userData.label = `🗼 待點亮燈塔：《${book.title}》（點擊閱讀闖關）`;
                 }
             });
 
-            // 檢查是否擁有 3D 噴火龍夥伴
-            const hasDragon = appState.unlockedAvatars.includes('🐲');
-            if (dragonGroup) dragonGroup.visible = hasDragon;
+            if (dragonGroup) dragonGroup.visible = dragonOn;
             const hudDragon = document.getElementById('hud-dragon-pet');
-            if (hudDragon) hudDragon.classList.toggle('hidden', !hasDragon);
+            if (hudDragon) hudDragon.classList.toggle('hidden', !dragonOn);
         }
 
-        // 3D 鏡頭平滑飛行切換
         function flyToIsland(targetId) {
-            // 更新按鈕高亮狀態
             document.querySelectorAll('.cam-btn').forEach(btn => {
                 btn.classList.remove('bg-sky-600', 'text-white');
                 if (!btn.id.includes('overview')) btn.classList.add('bg-white/90');
@@ -1869,16 +2207,12 @@
 
             if (targetId === 'overview') {
                 closeIslandDrawer();
-                cameraFlight = {
-                    pos: new THREE.Vector3(0, 34, 46),
-                    lookAt: new THREE.Vector3(0, 1, 1)
-                };
+                cameraFlight = { pos: new THREE.Vector3(0, 34, 46), lookAt: new THREE.Vector3(0, 1, 1) };
                 return;
             }
 
             const island = ISLANDS.find(i => i.id === targetId);
             if (!island) return;
-
             cameraFlight = {
                 pos: new THREE.Vector3(island.camOffset.x, island.camOffset.y, island.camOffset.z),
                 lookAt: new THREE.Vector3(island.pos.x, 2.5, island.pos.z)
@@ -1887,6 +2221,7 @@
         }
 
         function openIslandDrawer(islandId) {
+            if (!currentStudent) return;
             const island = ISLANDS.find(i => i.id === islandId);
             if (!island) return;
             const books = BOOKS.filter(b => b.islandId === islandId);
@@ -1894,7 +2229,7 @@
             document.getElementById('drawer-island-sub').textContent = island.subtitle;
 
             document.getElementById('drawer-books-list').innerHTML = books.map(b => {
-                const isDone = appState.completedBooks.includes(b.id);
+                const isDone = currentStudent.state.completedBooks.includes(b.id);
                 return `
                 <div onclick="openBookChallenge('${b.id}')" class="cursor-pointer p-2.5 rounded-2xl border-2 ${isDone ? 'bg-amber-50 border-amber-300' : 'bg-white hover:border-sky-400 border-slate-200'} flex items-center justify-between gap-2 transition">
                     <div class="flex items-center gap-2">
@@ -1905,7 +2240,7 @@
                         </div>
                     </div>
                     <span class="text-[11px] font-black px-2.5 py-1 rounded-xl ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-500 text-white'}">
-                        ${isDone ? '已點亮' : '闖關'}
+                        ${isDone ? '已點亮' : '讀繪本'}
                     </span>
                 </div>`;
             }).join('');
@@ -1917,18 +2252,17 @@
             document.getElementById('selected-island-drawer').classList.add('hidden');
         }
 
-        // Raycaster 滑鼠點擊與懸停提示
         function setup3DInteractions(canvas) {
             let downPos = { x: 0, y: 0 };
             const tooltip = document.getElementById('island-tooltip');
 
             canvas.addEventListener('pointerdown', (e) => {
                 downPos = { x: e.clientX, y: e.clientY };
-                // 使用者手動拖曳時取消自動飛行鎖定
                 cameraFlight = null;
             });
 
             canvas.addEventListener('pointermove', (e) => {
+                if (!currentStudent) return;
                 const rect = canvas.getBoundingClientRect();
                 mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
                 mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1948,13 +2282,11 @@
                 }
             });
 
-            canvas.addEventListener('pointerleave', () => {
-                tooltip.classList.add('opacity-0');
-            });
+            canvas.addEventListener('pointerleave', () => tooltip.classList.add('opacity-0'));
 
             canvas.addEventListener('pointerup', (e) => {
-                const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-                if (dist > 6) return; // 區分拖曳旋轉與點擊
+                if (!currentStudent) return;
+                if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
 
                 const rect = canvas.getBoundingClientRect();
                 mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1985,12 +2317,10 @@
             renderer.setSize(w, h);
         }
 
-        // WebGL 主動畫迴圈
         function animate3D() {
             requestAnimationFrame(animate3D);
             const t = performance.now() * 0.001;
 
-            // 1. 動態海洋波浪起伏
             if (oceanMesh) {
                 const pos = oceanMesh.geometry.attributes.position;
                 const origY = oceanMesh.geometry.userData.origY;
@@ -2002,18 +2332,13 @@
                 pos.needsUpdate = true;
             }
 
-            // 2. 探險小船環繞中央海域航行
             if (boatGroup) {
                 const boatAngle = t * 0.35;
-                const radius = 8.5;
-                boatGroup.position.x = Math.cos(boatAngle) * radius;
-                boatGroup.position.z = Math.sin(boatAngle) * radius;
-                boatGroup.position.y = 0.2 + Math.sin(t * 3) * 0.15;
+                boatGroup.position.set(Math.cos(boatAngle) * 8.5, 0.2 + Math.sin(t * 3) * 0.15, Math.sin(boatAngle) * 8.5);
                 boatGroup.rotation.y = -boatAngle + Math.PI;
                 boatGroup.rotation.z = Math.sin(t * 2.5) * 0.08;
             }
 
-            // 3. 3D 噴火龍夥伴在天空盤旋拍翅
             if (dragonGroup && dragonGroup.visible) {
                 const dAngle = t * 0.7;
                 dragonGroup.position.set(Math.cos(dAngle) * 14, 10.5 + Math.sin(t * 2.5) * 0.8, Math.sin(dAngle) * 14);
@@ -2023,26 +2348,20 @@
                 dragonGroup.userData.wingR.rotation.x = -flap;
             }
 
-            // 4. 雲朵緩慢漂浮
             cloudsList.forEach(c => {
                 c.position.x += c.userData.speed;
                 if (c.position.x > 42) c.position.x = -42;
                 c.position.y = c.userData.baseY + Math.sin(t + c.userData.phase) * 0.4;
             });
 
-            // 5. 行星環與安平時光齒輪自轉
             rotatingParts.forEach(item => {
                 item.mesh.rotation[item.axis] += item.speed;
             });
 
-            // 6. 已點亮之 3D 知識燈塔金色光束旋轉
             Object.values(lighthouseObjects).forEach(lh => {
-                if (lh.beamPivot.visible) {
-                    lh.beamPivot.rotation.y += 0.025;
-                }
+                if (lh.beamPivot.visible) lh.beamPivot.rotation.y += 0.025;
             });
 
-            // 7. 慶祝粒子動畫更新
             for (let i = celebrationBursts.length - 1; i >= 0; i--) {
                 const b = celebrationBursts[i];
                 b.userData.life--;
@@ -2058,13 +2377,10 @@
                 }
             }
 
-            // 8. 鏡頭平滑飛行插值
             if (cameraFlight) {
                 camera.position.lerp(cameraFlight.pos, 0.06);
                 controls.target.lerp(cameraFlight.lookAt, 0.06);
-                if (camera.position.distanceTo(cameraFlight.pos) < 0.25) {
-                    cameraFlight = null;
-                }
+                if (camera.position.distanceTo(cameraFlight.pos) < 0.25) cameraFlight = null;
             }
 
             if (controls) controls.update();
@@ -2072,24 +2388,28 @@
         }
 
         // =========================================================================
-        // 4. UI 介面渲染 (HUD、四大島嶼清單、CSS 3D 圖書館、兌換所、閱讀護照)
+        // 5. UI 介面渲染 (HUD、四大島嶼清單、3D 圖書館、兌換所、閱讀護照)
         // =========================================================================
         function updateHeaderUI() {
-            const count = appState.completedBooks.length;
-            const rankInfo = getExplorerRank(count);
-            document.getElementById('header-name').textContent = appState.name;
-            document.getElementById('header-avatar').textContent = appState.avatar;
+            if (!currentStudent) return;
+            const doneCount = currentStudent.state.completedBooks.length;
+            const rankInfo = getExplorerRank(currentStudent.exp, doneCount);
+
+            const identityLabel = `${currentStudent.className} ${currentStudent.seatNo}號 ${currentStudent.studentName}`;
+            document.getElementById('header-student-identity').textContent = identityLabel;
+            document.getElementById('header-avatar').textContent = currentStudent.state.avatar || '🦊';
             document.getElementById('header-level-badge').textContent = `Lv.${rankInfo.lv}`;
             document.getElementById('header-rank').textContent = rankInfo.title;
             document.getElementById('header-xp-bar').style.width = `${rankInfo.progress}%`;
-            document.getElementById('header-lighthouses').textContent = `${count}/${BOOKS.length}`;
-            document.getElementById('header-energy').textContent = appState.energy;
+            document.getElementById('header-exp-text').textContent = `${currentStudent.exp} EXP`;
+            document.getElementById('header-lighthouses').textContent = `${doneCount}/${BOOKS.length}`;
+            document.getElementById('header-energy').textContent = currentStudent.energy;
 
-            const avatarBox = document.getElementById('header-avatar-box');
-            avatarBox.className = `w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl relative cursor-pointer transition hover:scale-105 ${appState.activeFrame}`;
+            const frameCls = currentStudent.state.equippedFrame ? 'frame-royal' : 'frame-default';
+            document.getElementById('header-avatar-box').className = `w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl relative cursor-pointer transition hover:scale-105 ${frameCls}`;
 
             const storeEnergy = document.getElementById('store-energy-display');
-            if (storeEnergy) storeEnergy.textContent = appState.energy;
+            if (storeEnergy) storeEnergy.textContent = currentStudent.energy;
         }
 
         function switchTab(tabName) {
@@ -2114,12 +2434,13 @@
             if (tabName === 'passport') renderPassport();
         }
 
-        // 渲染地圖下方的四大島嶼任務卡片
         function renderIslandsMap() {
+            const completed = currentStudent ? currentStudent.state.completedBooks : [];
             const grid = document.getElementById('islands-grid');
+
             grid.innerHTML = ISLANDS.map(island => {
                 const islandBooks = BOOKS.filter(b => b.islandId === island.id);
-                const doneCount = islandBooks.filter(b => appState.completedBooks.includes(b.id)).length;
+                const doneCount = islandBooks.filter(b => completed.includes(b.id)).length;
                 const isAllDone = doneCount === islandBooks.length;
 
                 return `
@@ -2144,7 +2465,7 @@
 
                     <div class="${island.lightBg} p-4 space-y-2.5">
                         ${islandBooks.map((book, idx) => {
-                            const isDone = appState.completedBooks.includes(book.id);
+                            const isDone = completed.includes(book.id);
                             return `
                             <div onclick="flyToIsland('${island.id}'); openBookChallenge('${book.id}')" class="cursor-pointer bg-white rounded-2xl p-3 border-2 ${isDone ? 'border-amber-400' : 'border-slate-200 hover:border-sky-400'} flex items-center justify-between gap-3 transition group">
                                 <div class="flex items-center gap-3">
@@ -2160,7 +2481,7 @@
                                     </div>
                                 </div>
                                 <span class="shrink-0 text-xs font-black px-3 py-1.5 rounded-xl ${isDone ? 'text-emerald-600 bg-emerald-50 border border-emerald-200' : 'text-white bg-sky-500 group-hover:bg-sky-600'}">
-                                    ${isDone ? '✨ 已點亮' : '挑戰 ➔'}
+                                    ${isDone ? '✨ 重溫繪本' : '📖 讀繪本'}
                                 </span>
                             </div>`;
                         }).join('')}
@@ -2169,7 +2490,6 @@
             }).join('');
         }
 
-        // 渲染 CSS 3D 分級書香圖書館
         function renderLibrary(gradeFilter = 'all') {
             document.querySelectorAll('.grade-btn').forEach(btn => {
                 btn.classList.remove('bg-emerald-500', 'text-white', 'shadow-sm');
@@ -2180,17 +2500,17 @@
                 }
             });
 
+            const completed = currentStudent ? currentStudent.state.completedBooks : [];
             const list = gradeFilter === 'all' ? BOOKS : BOOKS.filter(b => b.grade === gradeFilter);
             const grid = document.getElementById('library-grid');
 
             grid.innerHTML = list.map(book => {
                 const island = ISLANDS.find(i => i.id === book.islandId);
-                const isDone = appState.completedBooks.includes(book.id);
+                const isDone = completed.includes(book.id);
 
                 return `
                 <div class="glass-hud rounded-3xl p-5 flex flex-col justify-between book-3d-scene group">
                     <div>
-                        <!-- CSS 3D 立體傾斜翻轉書封 -->
                         <div onclick="openBookChallenge('${book.id}')" class="cursor-pointer w-full h-48 ${book.coverBg} book-3d-card book-cover-3d flex flex-col items-center justify-center p-4 text-center text-white mb-4">
                             <span class="text-5xl mb-2 drop-shadow-md">${book.coverEmoji}</span>
                             <h4 class="font-black text-base leading-snug drop-shadow">${book.title}</h4>
@@ -2207,45 +2527,47 @@
                     </div>
 
                     <button onclick="openBookChallenge('${book.id}')" class="w-full btn-3d ${isDone ? 'bg-emerald-500 hover:bg-emerald-400 text-white' : 'bg-amber-400 hover:bg-amber-300 text-amber-950'} font-black py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5">
-                        ${isDone ? '<i class="ph-fill ph-book-open-text"></i> 重溫故事與燈塔' : `<i class="ph-fill ph-book-open-text"></i> 閱讀故事與闖關 (+${book.energy}⚡)`}
+                        ${isDone ? '<i class="ph-fill ph-book-open-text"></i> 已點亮・重溫有聲繪本' : `<i class="ph-fill ph-book-open-text"></i> 閱讀繪本與闖關 (+${book.energy}⚡)`}
                     </button>
                 </div>`;
             }).join('');
         }
 
-        function filterBooks(grade) {
-            renderLibrary(grade);
+        function filterBooks(grade) { renderLibrary(grade); }
+
+        function hasRedeemedItem(itemId) {
+            if (!currentStudent) return false;
+            return currentStudent.state.redeemedRewards.some(r => r.id === itemId);
         }
 
-        // 渲染獎勵兌換所
         function renderStore() {
-            document.getElementById('store-energy-display').textContent = appState.energy;
+            if (!currentStudent) return;
+            document.getElementById('store-energy-display').textContent = currentStudent.energy;
             const grid = document.getElementById('store-grid');
 
             grid.innerHTML = STORE_ITEMS.map(item => {
-                let isOwned = false;
-                if (item.type === 'frame' && appState.unlockedFrames.includes(item.frameClass)) isOwned = true;
-                if (item.type === 'avatar' && appState.unlockedAvatars.includes(item.avatarEmoji)) isOwned = true;
-                const canAfford = appState.energy >= item.cost;
+                const isPermanentOwned = (item.type === 'frame' && (currentStudent.state.equippedFrame || hasRedeemedItem('frame_royal')))
+                                      || (item.type === 'dragon' && (currentStudent.state.dragonActive || hasRedeemedItem('dragon_pet')));
+                const canAfford = currentStudent.energy >= item.cost;
 
                 return `
                 <div class="glass-hud rounded-3xl p-6 flex flex-col justify-between transition hover:-translate-y-1">
                     <div>
                         <div class="flex items-start justify-between mb-4">
-                            <div class="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-4xl shadow-inner">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-3xl shadow-inner">
                                 ${item.icon}
                             </div>
-                            <span class="text-xs font-black px-2.5 py-1 rounded-full ${item.badgeColor}">
-                                ${item.type === 'frame' ? '光環外框' : item.type === 'avatar' ? '3D 飛行夥伴' : '榮譽兌換券'}
+                            <span class="text-[11px] font-black px-2.5 py-1 rounded-full ${item.badgeColor}">
+                                ${item.type === 'frame' ? '光環外框' : item.type === 'dragon' ? '3D 天空夥伴' : '實體獎勵券'}
                             </span>
                         </div>
-                        <h3 class="text-lg font-black text-slate-800 mb-1">${item.name}</h3>
+                        <h3 class="text-base font-black text-slate-800 mb-1">${item.name}</h3>
                         <p class="text-xs text-slate-600 leading-relaxed mb-5">${item.desc}</p>
                     </div>
 
                     <div>
-                        ${isOwned 
-                            ? `<button disabled class="w-full py-3 rounded-2xl font-black text-sm bg-emerald-50 text-emerald-600 border border-emerald-200 cursor-not-allowed">✓ 已解鎖並啟用中</button>`
+                        ${isPermanentOwned
+                            ? `<button disabled class="w-full py-3 rounded-2xl font-black text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 cursor-not-allowed">✓ 已解鎖擁有（可於護照管理）</button>`
                             : `<button onclick="promptRedeemItem('${item.id}')" ${!canAfford ? 'disabled' : ''} class="w-full btn-3d py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5 ${canAfford ? 'bg-amber-400 hover:bg-amber-300 text-amber-950' : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'}">
                                 <i class="ph-fill ph-lightning"></i> ${item.cost} 能量兌換
                                </button>`
@@ -2255,38 +2577,55 @@
             }).join('');
         }
 
-        // 渲染閱讀護照與 3D 立體徽章牆
         function renderPassport() {
-            const rankInfo = getExplorerRank(appState.completedBooks.length);
-            document.getElementById('student-name-input').value = appState.name;
-            document.getElementById('passport-avatar').textContent = appState.avatar;
-            document.getElementById('passport-rank').textContent = `Lv.${rankInfo.lv} ${rankInfo.title}`;
-            document.getElementById('passport-avatar-box').className = `w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center text-5xl mb-3 shadow-md ${appState.activeFrame}`;
+            if (!currentStudent) return;
+            const st = currentStudent.state;
+            const doneCount = st.completedBooks.length;
+            const rankInfo = getExplorerRank(currentStudent.exp, doneCount);
+            const unlockedBadges = computeUnlockedBadges(currentStudent);
 
-            document.getElementById('stat-books').textContent = appState.completedBooks.length;
-            document.getElementById('stat-badges').textContent = appState.unlockedBadges.length;
-            document.getElementById('stat-logs').textContent = appState.reflections.length;
+            document.getElementById('passport-username-tag').textContent = `帳號: ${currentStudent.username}`;
+            document.getElementById('passport-class-seat').textContent = `${currentStudent.className}・${currentStudent.seatNo}號`;
+            document.getElementById('passport-student-name').textContent = currentStudent.studentName;
+            document.getElementById('passport-avatar').textContent = st.avatar || '🦊';
+            document.getElementById('passport-rank').textContent = `Lv.${rankInfo.lv} ${rankInfo.title} (${currentStudent.exp} EXP)`;
+            document.getElementById('passport-avatar-box').className = `w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center text-5xl mb-3 shadow-md ${st.equippedFrame ? 'frame-royal' : 'frame-default'}`;
 
-            document.getElementById('avatar-selector').innerHTML = appState.unlockedAvatars.map(av => `
-                <button onclick="selectAvatar('${av}')" class="text-2xl p-2 rounded-xl border-2 transition ${appState.avatar === av ? 'border-sky-500 bg-sky-50 scale-105' : 'border-slate-100 bg-white hover:border-sky-200'}">
+            document.getElementById('stat-books').textContent = doneCount;
+            document.getElementById('stat-badges').textContent = unlockedBadges.length;
+            document.getElementById('stat-logs').textContent = st.journals.length;
+
+            // 頭像清單（若已解鎖噴火龍則加入 🐲）
+            const ownsDragon = st.dragonActive || hasRedeemedItem('dragon_pet');
+            const availableAvatars = ownsDragon ? [...BASE_AVATARS, '🐲'] : BASE_AVATARS;
+            document.getElementById('avatar-selector').innerHTML = availableAvatars.map(av => `
+                <button onclick="selectAvatar('${av}')" class="text-2xl p-2 rounded-xl border-2 transition ${st.avatar === av ? 'border-sky-500 bg-sky-50 scale-105' : 'border-slate-100 bg-white hover:border-sky-200'}">
                     ${av}
                 </button>
             `).join('');
 
-            const frameNames = {
-                'frame-default': '經典陽光框',
-                'frame-royal': '黃金榮耀框',
-                'frame-galaxy': '星雲幻紫框'
-            };
-            document.getElementById('frame-selector').innerHTML = appState.unlockedFrames.map(fr => `
-                <button onclick="selectFrame('${fr}')" class="text-xs font-black py-2 px-3 rounded-xl border-2 transition ${appState.activeFrame === fr ? 'border-amber-500 bg-amber-50 text-amber-800' : 'border-slate-100 bg-white text-slate-600 hover:border-amber-200'}">
-                    ${frameNames[fr] || fr}
-                </button>
-            `).join('');
+            // 特殊裝備穿脫控制（黃金榮耀頭像框 & 3D 噴火龍）
+            const ownsFrame = st.equippedFrame || hasRedeemedItem('frame_royal');
+            let equipHtml = '';
+            equipHtml += `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-700">👑 黃金榮耀頭像框</span>
+                    ${ownsFrame
+                        ? `<button onclick="toggleEquipFrame()" class="px-3 py-1 rounded-lg font-black ${st.equippedFrame ? 'bg-amber-400 text-amber-950' : 'bg-slate-100 text-slate-600'}">${st.equippedFrame ? '已裝備' : '點擊裝備'}</button>`
+                        : `<span class="text-slate-400 font-bold">於兌換所解鎖 (40⚡)</span>`}
+                </div>`;
+            equipHtml += `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-700">🐲 3D 天空噴火龍小雷</span>
+                    ${ownsDragon
+                        ? `<button onclick="toggleDragonActive()" class="px-3 py-1 rounded-lg font-black ${st.dragonActive ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600'}">${st.dragonActive ? '飛行陪伴中' : '休息中(點擊召喚)'}</button>`
+                        : `<span class="text-slate-400 font-bold">於兌換所解鎖 (60⚡)</span>`}
+                </div>`;
+            document.getElementById('special-equips-box').innerHTML = equipHtml;
 
-            // 3D 立體榮譽徽章牆
+            // 榮譽徽章牆
             document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
-                const unlocked = appState.unlockedBadges.includes(b.id);
+                const unlocked = unlockedBadges.includes(b.id);
                 return `
                 <div class="badge-3d ${unlocked ? 'unlocked border-2 border-amber-400' : 'bg-slate-100/80 border-2 border-slate-200 opacity-55 grayscale'} p-4 rounded-2xl text-center">
                     <div class="text-4xl mb-1.5 drop-shadow-sm">${b.icon}</div>
@@ -2295,32 +2634,32 @@
                 </div>`;
             }).join('');
 
-            // 已兌換獎勵券
+            // 獎勵兌換紀錄背包
             const couponsList = document.getElementById('my-coupons-list');
-            if (appState.redeemedCoupons.length === 0) {
-                couponsList.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">尚未兌換任何獎勵券，快去「獎勵兌換所」看看吧！</div>`;
+            if (st.redeemedRewards.length === 0) {
+                couponsList.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">尚未兌換任何獎勵，快去「獎勵兌換所」看看吧！</div>`;
             } else {
-                couponsList.innerHTML = appState.redeemedCoupons.map(c => `
+                couponsList.innerHTML = st.redeemedRewards.map(c => `
                     <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-purple-50 border-2 border-purple-200">
-                        <div class="text-3xl">${c.icon}</div>
+                        <div class="text-3xl">${c.icon || '🎁'}</div>
                         <div>
-                            <div class="font-black text-sm text-purple-950">${c.name}</div>
-                            <div class="text-[11px] text-purple-600">兌換日期：${c.date}</div>
+                            <div class="font-black text-sm text-purple-950">${escapeHTML(c.name)}</div>
+                            <div class="text-[11px] text-purple-600">兌換日期：${escapeHTML(c.date || '')}</div>
                         </div>
                     </div>
                 `).join('');
             }
 
-            // 閱讀心得日誌紀錄
+            // 個人歷史閱讀心得日誌
             const logsList = document.getElementById('reflection-logs-list');
-            if (appState.reflections.length === 0) {
-                logsList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">還沒有寫過閱讀心得喔！</div>`;
+            if (st.journals.length === 0) {
+                logsList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">還沒有寫過閱讀心得喔！讀完繪本寫下心得可額外獲得能量！</div>`;
             } else {
-                logsList.innerHTML = appState.reflections.map(r => `
+                logsList.innerHTML = st.journals.map(r => `
                     <div class="p-4 rounded-2xl bg-white border border-emerald-200 shadow-sm">
                         <div class="flex items-center justify-between mb-1">
                             <span class="font-black text-sm text-emerald-900">📖 《${escapeHTML(r.bookTitle)}》</span>
-                            <span class="text-[11px] text-slate-400">${r.date}</span>
+                            <span class="text-[11px] text-slate-400">${escapeHTML(r.date || '')}</span>
                         </div>
                         <p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(r.content)}</p>
                     </div>
@@ -2329,17 +2668,19 @@
         }
 
         // =========================================================================
-        // 5. 互動式立體繪本閱讀器、中文語音朗讀 (TTS) 與三關卡測驗邏輯
+        // 6. 互動式立體翻頁繪本閱讀器、台灣繁體中文語音朗讀 & 三關卡測驗
         // =========================================================================
         let currentQuizBook = null;
         let currentStoryPageIdx = 0;
-        let storyFontLevel = 0; // -1: 小, 0: 標準, 1: 大, 2: 特大
+        let storyFontLevel = 0;
         let isSpeakingStory = false;
         let currentQuestionIdx = 0;
         let quizScore = 0;
         let hasAnsweredCurrent = false;
+        let postQuizJournalSubmitted = false;
 
         function openBookChallenge(bookId) {
+            if (!currentStudent) return;
             const book = BOOKS.find(b => b.id === bookId);
             if (!book) return;
             stopStorySpeech();
@@ -2352,7 +2693,7 @@
 
             document.getElementById('modal-island-tag').textContent = island.name;
             document.getElementById('modal-grade-tag').textContent = book.grade;
-            document.getElementById('modal-reward-tag').textContent = `⚡ +${book.energy} 能量`;
+            document.getElementById('modal-reward-tag').textContent = `⚡ +${book.energy} 能量 & +50 EXP`;
             document.getElementById('modal-book-title').textContent = book.title;
             document.getElementById('modal-book-author').textContent = book.author;
             document.getElementById('modal-book-summary').textContent = book.summary;
@@ -2373,16 +2714,15 @@
         function closeQuizModalAndFocus() {
             const book = currentQuizBook;
             closeQuizModal();
-            if (book) {
+            if (book && currentStudent) {
                 switchTab('map');
                 flyToIsland(book.islandId);
-                if (appState.completedBooks.includes(book.id)) {
+                if (currentStudent.state.completedBooks.includes(book.id)) {
                     spawn3DCelebration(book.id);
                 }
             }
         }
 
-        // ---- 繪本閱讀器控制函式 ----
         function startStoryReader() {
             if (!currentQuizBook || !currentQuizBook.pages) {
                 startQuizQuestions();
@@ -2408,10 +2748,9 @@
             const page = pages[currentStoryPageIdx];
             const total = pages.length;
 
-            // 套用 3D 翻頁動畫
             const card = document.getElementById('storybook-page-card');
             card.classList.remove('page-flip-next', 'page-flip-prev');
-            void card.offsetWidth; // 觸發 reflow 重啟動畫
+            void card.offsetWidth;
             card.classList.add(direction === 'prev' ? 'page-flip-prev' : 'page-flip-next');
 
             document.getElementById('story-chapter-tag').textContent = page.chapter;
@@ -2420,20 +2759,15 @@
             document.getElementById('story-page-caption').textContent = page.caption;
             document.getElementById('story-page-text').textContent = page.text;
 
-            // 更新頁碼圓點
             document.getElementById('story-page-dots').innerHTML = pages.map((_, idx) => `
-                <button onclick="jumpToStoryPage(${idx})" class="h-2.5 rounded-full transition-all ${idx === currentStoryPageIdx ? 'w-7 bg-amber-500' : 'w-2.5 bg-amber-200 hover:bg-amber-300'}" title="第 ${idx + 1} 頁"></button>
+                <button onclick="jumpToStoryPage(${idx})" class="h-2.5 rounded-full transition-all ${idx === currentStoryPageIdx ? 'w-7 bg-amber-500' : 'w-2.5 bg-amber-200 hover:bg-amber-300'}"></button>
             `).join('');
 
-            // 上一頁按鈕狀態
-            const prevBtn = document.getElementById('story-prev-btn');
-            prevBtn.disabled = currentStoryPageIdx === 0;
-
-            // 下一頁 / 最後一頁前往測驗按鈕
+            document.getElementById('story-prev-btn').disabled = currentStoryPageIdx === 0;
             const nextBtn = document.getElementById('story-next-btn');
             if (currentStoryPageIdx === total - 1) {
                 nextBtn.className = 'btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-black px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 animate-pulse-glow';
-                nextBtn.innerHTML = '🎉 讀完了！前往三關卡試煉';
+                nextBtn.innerHTML = '🎉 讀完了！進入三關卡試煉';
             } else {
                 nextBtn.className = 'btn-3d bg-sky-500 hover:bg-sky-400 text-white font-black px-5 sm:px-6 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5';
                 nextBtn.innerHTML = '下一頁 ➡️';
@@ -2468,7 +2802,6 @@
                 renderStoryPage('next');
                 if (wasSpeaking) speakCurrentStoryPage();
             } else {
-                // 讀完最後一頁，直接進入三關卡試煉
                 stopStorySpeech();
                 startQuizQuestions();
             }
@@ -2476,18 +2809,14 @@
 
         function changeStoryFontSize(delta) {
             storyFontLevel = Math.max(-1, Math.min(2, storyFontLevel + delta));
-            const textEl = document.getElementById('story-page-text');
             const sizeClasses = ['text-sm sm:text-base', 'text-base sm:text-lg', 'text-lg sm:text-xl', 'text-xl sm:text-2xl'];
-            textEl.className = `${sizeClasses[storyFontLevel + 1]} text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]`;
+            document.getElementById('story-page-text').className = `${sizeClasses[storyFontLevel + 1]} text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]`;
         }
 
-        // ---- Web Speech API 中文語音朗讀功能 ----
+        // 台灣繁體中文語音朗讀 (zh-TW)
         function toggleStorySpeech() {
-            if (isSpeakingStory) {
-                stopStorySpeech();
-            } else {
-                speakCurrentStoryPage();
-            }
+            if (isSpeakingStory) stopStorySpeech();
+            else speakCurrentStoryPage();
         }
 
         function speakCurrentStoryPage() {
@@ -2496,16 +2825,13 @@
                 return;
             }
             window.speechSynthesis.cancel();
-
             const page = currentQuizBook.pages[currentStoryPageIdx];
-            // 組合章節與內文進行自然朗讀
             const cleanChapter = page.chapter.replace('・', '，');
             const utter = new SpeechSynthesisUtterance(`${cleanChapter}。${page.text}`);
             utter.lang = 'zh-TW';
-            utter.rate = 0.92; // 適合兒童聆聽的親切語速
+            utter.rate = 0.92;
             utter.pitch = 1.05;
 
-            // 優先挑選台灣繁體中文語音
             const voices = window.speechSynthesis.getVoices();
             const twVoice = voices.find(v => v.lang.includes('zh-TW') || v.lang.includes('zh_TW'))
                          || voices.find(v => v.lang.includes('zh'));
@@ -2515,11 +2841,10 @@
                 isSpeakingStory = true;
                 updateTTSButtonUI(true);
             };
-
             utter.onend = () => {
                 const autoNext = document.getElementById('tts-auto-next')?.checked;
-                const hasMorePages = currentQuizBook && currentStoryPageIdx < currentQuizBook.pages.length - 1;
-                if (isSpeakingStory && autoNext && hasMorePages) {
+                const hasMore = currentQuizBook && currentStoryPageIdx < currentQuizBook.pages.length - 1;
+                if (isSpeakingStory && autoNext && hasMore) {
                     currentStoryPageIdx++;
                     renderStoryPage('next');
                     setTimeout(() => speakCurrentStoryPage(), 450);
@@ -2528,20 +2853,16 @@
                     updateTTSButtonUI(false);
                 }
             };
-
             utter.onerror = () => {
                 isSpeakingStory = false;
                 updateTTSButtonUI(false);
             };
-
             window.speechSynthesis.speak(utter);
         }
 
         function stopStorySpeech() {
             isSpeakingStory = false;
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             updateTTSButtonUI(false);
         }
 
@@ -2551,7 +2872,6 @@
             const label = document.getElementById('tts-btn-label');
             const wave = document.getElementById('tts-wave');
             if (!btn) return;
-
             if (speaking) {
                 btn.classList.remove('bg-rose-500', 'hover:bg-rose-400');
                 btn.classList.add('bg-amber-500', 'hover:bg-amber-400');
@@ -2567,7 +2887,6 @@
             }
         }
 
-        // 支援鍵盤左右方向鍵快速翻閱繪本
         document.addEventListener('keydown', (e) => {
             const storyStep = document.getElementById('quiz-step-story');
             const modal = document.getElementById('quiz-modal');
@@ -2581,6 +2900,7 @@
             stopStorySpeech();
             currentQuestionIdx = 0;
             quizScore = 0;
+            postQuizJournalSubmitted = false;
             document.getElementById('quiz-step-intro').classList.add('hidden');
             document.getElementById('quiz-step-story').classList.add('hidden');
             document.getElementById('quiz-step-questions').classList.remove('hidden');
@@ -2633,7 +2953,7 @@
             if (isCorrect) {
                 quizScore++;
                 feedbackBox.className = 'p-4 rounded-2xl text-sm font-bold bg-emerald-100 text-emerald-800 flex items-center gap-2';
-                feedbackBox.innerHTML = '<i class="ph-fill ph-check-circle text-xl text-emerald-600"></i> 答對了！知識能量注入中！';
+                feedbackBox.innerHTML = '<i class="ph-fill ph-check-circle text-xl text-emerald-600"></i> 答對了！知識燈塔能量充能中！';
             } else {
                 feedbackBox.className = 'p-4 rounded-2xl text-sm font-bold bg-rose-100 text-rose-800 flex items-center gap-2';
                 feedbackBox.innerHTML = `<i class="ph-fill ph-x-circle text-xl text-rose-600"></i> 差一點點！正確答案是：${qData.options[qData.answer]}`;
@@ -2641,7 +2961,7 @@
 
             feedbackBox.classList.remove('hidden');
             const nextBtn = document.getElementById('quiz-next-btn');
-            nextBtn.textContent = currentQuestionIdx < currentQuizBook.questions.length - 1 ? '下一關 ➔' : '點亮 3D 知識燈塔 🏆';
+            nextBtn.textContent = currentQuestionIdx < currentQuizBook.questions.length - 1 ? '下一關 ➔' : '結算成績並點亮燈塔 🏆';
             nextBtn.classList.remove('hidden');
         }
 
@@ -2655,65 +2975,107 @@
         }
 
         function finishQuizChallenge() {
+            if (!currentStudent) return;
             document.getElementById('quiz-step-questions').classList.add('hidden');
             document.getElementById('quiz-step-result').classList.remove('hidden');
 
             const passed = quizScore >= 2;
-            const alreadyCompleted = appState.completedBooks.includes(currentQuizBook.id);
+            const alreadyCompleted = currentStudent.state.completedBooks.includes(currentQuizBook.id);
+            const journalBox = document.getElementById('post-quiz-journal-box');
+            const retryBtn = document.getElementById('retry-story-btn');
+            document.getElementById('post-quiz-reflection').value = '';
+            document.getElementById('post-quiz-journal-btn').disabled = false;
 
             if (passed) {
                 triggerConfetti();
+                retryBtn.classList.add('hidden');
+                journalBox.classList.remove('hidden');
                 document.getElementById('result-icon').textContent = '🗼';
-                document.getElementById('result-title').textContent = '闖關成功！3D 燈塔已點亮！';
-                document.getElementById('result-desc').textContent = `你在《${currentQuizBook.title}》答對了 ${quizScore} / 3 題，金色旋轉光束已啟動！`;
+                document.getElementById('result-title').textContent = '闖關成功！3D 黃金燈塔已點亮！';
+                document.getElementById('result-desc').textContent = `你在《${currentQuizBook.title}》答對了 ${quizScore} / 3 題，成績已自動同步至雲端！`;
+                document.getElementById('result-reward-box').classList.remove('hidden');
 
                 if (!alreadyCompleted) {
-                    appState.completedBooks.push(currentQuizBook.id);
-                    appState.energy += currentQuizBook.energy;
-                    appState.totalEarnedEnergy += currentQuizBook.energy;
-                    saveState();
+                    // 首次過關：+50 布可能量 & +50 EXP
+                    currentStudent.state.completedBooks.push(currentQuizBook.id);
+                    currentStudent.energy += 50;
+                    currentStudent.exp += 50;
+                    document.getElementById('result-points-earned').textContent = '+50 布可能量 & +50 EXP';
+
+                    updateHeaderUI();
+                    sync3DWorldWithState();
                     spawn3DCelebration(currentQuizBook.id);
-                    document.getElementById('result-reward-box').classList.remove('hidden');
-                    document.getElementById('result-points-earned').textContent = `+${currentQuizBook.energy} 布可能量`;
+
+                    saveProgressToCloud({
+                        actionType: '閱讀闖關成功',
+                        itemName: currentQuizBook.title,
+                        scoreOrCost: `答對 ${quizScore}/3 題 (+50能量)`,
+                        reflection: ''
+                    });
                 } else {
-                    appState.energy += 5;
-                    appState.totalEarnedEnergy += 5;
-                    saveState();
+                    // 重複挑戰不重複加分，但可複習故事
+                    document.getElementById('result-points-earned').textContent = '已完成過此燈塔（複習挑戰不重複計分）';
                     spawn3DCelebration(currentQuizBook.id);
-                    document.getElementById('result-reward-box').classList.remove('hidden');
-                    document.getElementById('result-points-earned').textContent = '複習獎勵 +5 布可能量';
                 }
-                // 若島嶼抽屜開啟中則同步更新
+
                 if (!document.getElementById('selected-island-drawer').classList.contains('hidden')) {
                     openIslandDrawer(currentQuizBook.islandId);
                 }
             } else {
+                journalBox.classList.add('hidden');
+                retryBtn.classList.remove('hidden');
                 document.getElementById('result-icon').textContent = '💪';
                 document.getElementById('result-title').textContent = '再試一次就能點亮燈塔！';
-                document.getElementById('result-desc').textContent = `你答對了 ${quizScore} / 3 題（需答對 2 題以上），回想一下故事內容再挑戰吧！`;
+                document.getElementById('result-desc').textContent = `你答對了 ${quizScore} / 3 題（需答對 2 題以上），先翻閱繪本找出線索再挑戰吧！`;
                 document.getElementById('result-reward-box').classList.add('hidden');
             }
         }
 
-        // 閱讀心得儲存共用處理
-        function addNewReflection(title, content) {
-            appState.reflections.unshift({
-                id: 'ref_' + Date.now(),
-                bookTitle: title,
+        // 過關畫面直接提交讀後心得
+        function submitPostQuizReflection() {
+            if (!currentStudent || !currentQuizBook || postQuizJournalSubmitted) return;
+            const content = document.getElementById('post-quiz-reflection').value.trim();
+            if (content.length < 10) {
+                showToast('✍️ 讀後心得請至少寫滿 10 個字喔！');
+                return;
+            }
+            postQuizJournalSubmitted = true;
+            document.getElementById('post-quiz-journal-btn').disabled = true;
+            recordJournalAndSync(currentQuizBook.title, content);
+            document.getElementById('post-quiz-journal-box').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 7. 閱讀心得、獎勵兌換與裝扮切換（自動同步至 Google 試算表）
+        // =========================================================================
+        function recordJournalAndSync(bookTitle, content) {
+            if (!currentStudent) return;
+            currentStudent.state.journals.unshift({
+                id: 'j_' + Date.now(),
+                bookTitle: bookTitle,
                 content: content,
                 date: new Date().toLocaleDateString('zh-TW')
             });
-            appState.energy += 30;
-            appState.totalEarnedEnergy += 30;
-            saveState();
+            currentStudent.energy += 20;
+            currentStudent.exp += 20;
+            updateHeaderUI();
             triggerConfetti();
-            showToast('✍️ 閱讀心得已記錄！獲得 +30 布可能量！');
+            showToast('✍️ 閱讀心得已儲存並同步至雲端！獲得 +20 布可能量！');
+
+            saveProgressToCloud({
+                actionType: '撰寫閱讀心得',
+                itemName: bookTitle,
+                scoreOrCost: '+20能量',
+                reflection: content
+            });
+
             if (!document.getElementById('view-passport').classList.contains('hidden')) {
                 renderPassport();
             }
         }
 
         function openReflectionModal() {
+            if (!currentStudent) return;
             document.getElementById('reflection-modal').classList.remove('hidden');
         }
         function closeReflectionModal() {
@@ -2724,26 +3086,13 @@
             const t = document.getElementById('ref-book-title').value.trim();
             const c = document.getElementById('ref-content').value.trim();
             if (!t || c.length < 10) return;
-            addNewReflection(t, c);
+            recordJournalAndSync(t, c);
             document.getElementById('ref-book-title').value = '';
             document.getElementById('ref-content').value = '';
             closeReflectionModal();
         }
-        function submitInlineReflection(e) {
-            e.preventDefault();
-            const t = document.getElementById('inline-ref-title').value.trim();
-            const c = document.getElementById('inline-ref-content').value.trim();
-            if (!t || c.length < 10) return;
-            addNewReflection(t, c);
-            document.getElementById('inline-ref-title').value = '';
-            document.getElementById('inline-ref-content').value = '';
-        }
 
-        // =========================================================================
-        // 6. 獎勵兌換、徽章判定與輔助互動
-        // =========================================================================
         let pendingConfirmCallback = null;
-
         function showConfirmModal(icon, title, message, onYes) {
             document.getElementById('confirm-icon').textContent = icon;
             document.getElementById('confirm-title').textContent = title;
@@ -2751,99 +3100,86 @@
             pendingConfirmCallback = onYes;
             document.getElementById('confirm-modal').classList.remove('hidden');
         }
-
         function closeConfirmModal() {
             document.getElementById('confirm-modal').classList.add('hidden');
             pendingConfirmCallback = null;
         }
-
         document.getElementById('confirm-yes-btn').addEventListener('click', () => {
             if (pendingConfirmCallback) pendingConfirmCallback();
             closeConfirmModal();
         });
 
         function promptRedeemItem(itemId) {
+            if (!currentStudent) return;
             const item = STORE_ITEMS.find(i => i.id === itemId);
-            if (!item || appState.energy < item.cost) return;
+            if (!item || currentStudent.energy < item.cost) return;
 
             showConfirmModal(
                 item.icon,
                 `兌換「${item.name}」`,
-                `確定要使用 ⚡ ${item.cost} 點布可能量兌換這項獎勵嗎？`,
+                `確定要使用 ⚡ ${item.cost} 點布可能量兌換這項獎勵嗎？（兌換紀錄將自動傳送至老師的雲端試算表）`,
                 () => {
-                    appState.energy -= item.cost;
+                    currentStudent.energy -= item.cost;
+                    currentStudent.state.redeemedRewards.unshift({
+                        id: item.id,
+                        name: item.name,
+                        icon: item.icon,
+                        date: new Date().toLocaleDateString('zh-TW')
+                    });
+
                     if (item.type === 'frame') {
-                        appState.unlockedFrames.push(item.frameClass);
-                        appState.activeFrame = item.frameClass;
-                    } else if (item.type === 'avatar') {
-                        appState.unlockedAvatars.push(item.avatarEmoji);
-                        appState.avatar = item.avatarEmoji;
-                    } else if (item.type === 'coupon') {
-                        appState.redeemedCoupons.unshift({
-                            id: item.id,
-                            name: item.name,
-                            icon: item.icon,
-                            date: new Date().toLocaleDateString('zh-TW')
-                        });
+                        currentStudent.state.equippedFrame = true;
+                    } else if (item.type === 'dragon') {
+                        currentStudent.state.dragonActive = true;
+                        currentStudent.state.avatar = '🐲';
                     }
-                    saveState();
+
+                    updateHeaderUI();
+                    sync3DWorldWithState();
                     renderStore();
                     triggerConfetti();
-                    if (item.id === 'avatar_dragon') {
-                        showToast('🐲 3D 噴火龍小雷已加入！快回 3D 探險地圖看看天空！');
+
+                    saveProgressToCloud({
+                        actionType: '兌換獎勵',
+                        itemName: item.name,
+                        scoreOrCost: `-${item.cost}能量`,
+                        reflection: ''
+                    });
+
+                    if (item.type === 'dragon') {
+                        showToast('🐲 3D 噴火龍小雷已飛上探險島天空！快回 3D 地圖看看！');
                     } else {
-                        showToast(`🎁 成功兌換「${item.name}」！`);
+                        showToast(`🎁 成功兌換「${item.name}」！已同步至雲端紀錄！`);
                     }
                 }
             );
         }
 
         function selectAvatar(av) {
-            appState.avatar = av;
-            saveState();
+            if (!currentStudent) return;
+            currentStudent.state.avatar = av;
+            updateHeaderUI();
             renderPassport();
-            showToast(`已切換探險夥伴為 ${av}！`);
+            saveProgressToCloud(null);
+            showToast(`已更換探險家頭像為 ${av}！`);
         }
 
-        function selectFrame(fr) {
-            appState.activeFrame = fr;
-            saveState();
+        function toggleEquipFrame() {
+            if (!currentStudent) return;
+            currentStudent.state.equippedFrame = !currentStudent.state.equippedFrame;
+            updateHeaderUI();
             renderPassport();
-            showToast('已裝備新的頭像光環外框！');
+            saveProgressToCloud(null);
+            showToast(currentStudent.state.equippedFrame ? '👑 已戴上黃金榮耀頭像框！' : '已切換為經典頭像框');
         }
 
-        function updateStudentName(newName) {
-            const trimmed = newName.trim();
-            if (trimmed) {
-                appState.name = trimmed;
-                saveState();
-                showToast(`探險家暱稱已更新為「${trimmed}」！`);
-            }
-        }
-
-        function checkBadges() {
-            const newlyUnlocked = [];
-            const unlock = (id) => {
-                if (!appState.unlockedBadges.includes(id)) {
-                    appState.unlockedBadges.push(id);
-                    const b = BADGES.find(x => x.id === id);
-                    if (b) newlyUnlocked.push(b);
-                }
-            };
-
-            if (appState.completedBooks.length >= 1) unlock('badge_first');
-            if (appState.completedBooks.length >= BOOKS.length) unlock('badge_master');
-            if (appState.reflections.length >= 1) unlock('badge_writer');
-            if (appState.totalEarnedEnergy >= 200) unlock('badge_collector');
-
-            ISLANDS.forEach(island => {
-                const ids = BOOKS.filter(b => b.islandId === island.id).map(b => b.id);
-                if (ids.every(id => appState.completedBooks.includes(id))) unlock(island.badgeId);
-            });
-
-            newlyUnlocked.forEach(b => {
-                setTimeout(() => showToast(`🏅 解鎖 3D 榮譽徽章：【${b.name}】！`), 500);
-            });
+        function toggleDragonActive() {
+            if (!currentStudent) return;
+            currentStudent.state.dragonActive = !currentStudent.state.dragonActive;
+            sync3DWorldWithState();
+            renderPassport();
+            saveProgressToCloud(null);
+            showToast(currentStudent.state.dragonActive ? '🐲 3D 噴火龍小雷已飛上天空陪伴你！' : '小火龍先回魔法屋休息囉！');
         }
 
         function triggerConfetti() {
@@ -2860,7 +3196,7 @@
         function showToast(msg) {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            toast.className = 'bg-slate-900/95 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.className = 'bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl border border-white/15 flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0';
             toast.innerHTML = `<span>${msg}</span>`;
             container.appendChild(toast);
 
@@ -2871,34 +3207,17 @@
             }, 3400);
         }
 
-        function confirmResetDemo() {
-            showConfirmModal(
-                '🔄',
-                '重置 3D 探險進度？',
-                '這會將所有已點亮的 3D 燈塔、能量與兌換紀錄恢復為初始狀態，方便重新測試體驗。',
-                () => {
-                    localStorage.removeItem(STORAGE_KEY);
-                    appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-                    saveState();
-                    switchTab('map');
-                    flyToIsland('overview');
-                    showToast('已重置所有 3D 島嶼與燈塔狀態！');
-                }
-            );
-        }
-
         function escapeHTML(str) {
             return String(str).replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[m]));
         }
 
-        // 啟動初始化（確保 window.onload 後啟動 Three.js 動畫迴圈）
+        // 啟動初始化
         window.onload = function () {
-            checkBadges();
-            updateHeaderUI();
             renderIslandsMap();
             init3DWorld();
+            tryAutoRestoreSession();
         };
     </script>
 </body>
