@@ -206,34 +206,29 @@
             </button>
 
             <!-- 標題與探險島徽章 -->
-            <div class="text-center mb-5">
+            <div class="text-center mb-6">
                 <div class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-lg transform -rotate-3 mb-3">
                     <i class="ph-fill ph-compass text-4xl"></i>
                 </div>
                 <h2 class="text-2xl font-black text-sky-950 tracking-tight">探險家通行證登入</h2>
                 <p class="text-xs font-bold text-slate-500 mt-1">登入帳號密碼，自動載入你的 3D 島嶼燈塔與能量進度！</p>
-
-                <!-- 雲端連線模式狀態標籤 -->
-                <div id="login-mode-badge" onclick="openGasConfigModal()" class="cursor-pointer inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 hover:brightness-95 transition">
-                    <span>🟡 單機展示模式（點齒輪可連結 Google 試算表）</span>
-                </div>
             </div>
 
             <!-- 登入表單 -->
             <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-black text-slate-700 mb-1.5">請輸入Open Id 帳號 (Username)</label>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">探險家帳號 (Username)</label>
                     <div class="relative">
                         <i class="ph-bold ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                        <input type="text" id="login-username" required autocomplete="username" placeholder="請輸入open id 帳號 (例如 s101)" class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm font-bold text-slate-800 bg-slate-50/70 focus:bg-white transition">
+                        <input type="text" id="login-username" required autocomplete="username" placeholder="請輸入學號或帳號 (例如 test01)" class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm font-bold text-slate-800 bg-slate-50/70 focus:bg-white transition">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-black text-slate-700 mb-1.5">請輸入Open ID密碼 (Password)</label>
+                    <label class="block text-xs font-black text-slate-700 mb-1.5">通行密碼 (Password)</label>
                     <div class="relative">
                         <i class="ph-bold ph-lock-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="請輸入open id密碼" class="w-full pl-10 pr-11 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm font-bold text-slate-800 bg-slate-50/70 focus:bg-white transition">
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full pl-10 pr-11 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none text-sm font-bold text-slate-800 bg-slate-50/70 focus:bg-white transition">
                         <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" title="顯示/隱藏密碼">
                             <i id="pwd-eye-icon" class="ph-bold ph-eye text-lg"></i>
                         </button>
@@ -260,20 +255,20 @@
                 </button>
             </form>
 
-            <!-- 單機展示模式專用：一鍵體驗不同學生的歷史紀錄切換 -->
-            <div id="demo-accounts-panel" class="mt-5 pt-4 border-t border-slate-200/80">
-                <div class="text-[11px] font-black text-slate-500 mb-2 flex items-center justify-between">
-                    <span>🧪 快速體驗測試帳號（一鍵帶入不同進度）：</span>
-                    <span class="text-slate-400">密碼皆 1234</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="fillDemoAccount('s101', '1234')" class="p-2.5 rounded-2xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-left transition">
-                        <div class="text-xs font-black text-amber-950 flex items-center gap-1">🐲 陳小安 <span class="text-[10px] bg-amber-200 px-1.5 rounded">s101</span></div>
-                        <div class="text-[10px] font-bold text-amber-800 mt-0.5">三年一班 1號 (已點亮3燈塔+小火龍)</div>
+            <!-- 登入框下方：一鍵帶入測試帳號（test01 / 1234） -->
+            <div class="mt-4 pt-3.5 border-t border-slate-200/80 space-y-2.5">
+                <button type="button" onclick="quickFillAndLoginTestAccount()" class="w-full btn-3d bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-300 font-black py-2.5 px-4 rounded-2xl text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                    <span>⚡ 一鍵帶入測試帳號（test01 / 1234）</span>
+                </button>
+
+                <div id="demo-accounts-panel" class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onclick="fillDemoAccount('test01', '1234')" class="p-2 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 text-left transition">
+                        <div class="text-[11px] font-black text-amber-950">🧪 test01 <span class="text-[10px] text-amber-700">/ 1234</span></div>
+                        <div class="text-[10px] font-bold text-amber-800 truncate">測試探險家（已點亮燈塔+小火龍）</div>
                     </button>
-                    <button type="button" onclick="fillDemoAccount('s102', '1234')" class="p-2.5 rounded-2xl border-2 border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-left transition">
-                        <div class="text-xs font-black text-sky-950 flex items-center gap-1">🦊 林小宇 <span class="text-[10px] bg-sky-200 px-1.5 rounded">s102</span></div>
-                        <div class="text-[10px] font-bold text-sky-800 mt-0.5">三年一班 2號 (全新見習小水手)</div>
+                    <button type="button" onclick="fillDemoAccount('s102', '1234')" class="p-2 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-left transition">
+                        <div class="text-[11px] font-black text-sky-950">🦊 s102 <span class="text-[10px] text-sky-700">/ 1234</span></div>
+                        <div class="text-[10px] font-bold text-sky-800 truncate">林小宇（全新見習小水手）</div>
                     </button>
                 </div>
             </div>
@@ -305,12 +300,12 @@
             <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-900 space-y-1.5 leading-relaxed">
                 <div class="font-black flex items-center gap-1"><i class="ph-fill ph-lightbulb text-amber-500 text-base"></i> 老師跨電腦部署小秘訣：</div>
                 <p>1. 在此貼上網址並按儲存，即可在這台電腦直接連線測試 Google 試算表登入與自動存檔。</p>
-                <p>2. 確認連線成功後，只要把該網址貼入 <code>index.html</code> 程式碼最上方的 <code>DEFAULT_GAS_API_URL = "..."</code> 再上傳 GitHub，<strong>全班學生在家用任何平板或電腦打開網址都能直接跨裝置登入同步！</strong>（留空則自動切換回單機展示模式）</p>
+                <p>2. 確認連線成功後，只要把該網址貼入 <code>index.html</code> 程式碼最上方的 <code>DEFAULT_GAS_API_URL = "..."</code> 再上傳 GitHub，<strong>全班學生在家用任何平板或電腦打開網址都能直接跨裝置登入同步！</strong></p>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <button type="button" onclick="clearGasUrlConfig()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
-                    清除網址（切回單機展示）
+                    清除自訂網址
                 </button>
                 <div class="flex gap-2">
                     <button type="button" onclick="closeGasConfigModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">取消</button>
@@ -341,9 +336,8 @@
                     </div>
                 </div>
 
-                <!-- 學生探險家即時 HUD 面板 (班級・座號・姓名 + 雲端同步狀態 + 登出) -->
+                <!-- 學生探險家即時 HUD 面板 -->
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-sky-50/90 px-3 sm:px-4 py-2 rounded-2xl border-2 border-sky-200/80 shadow-inner">
-                    <!-- 頭像、外框與 3D 噴火龍陪伴徽記 -->
                     <div class="flex items-center gap-2.5">
                         <div class="relative">
                             <div id="header-avatar-box" class="w-11 h-11 rounded-full bg-amber-100 flex items-center justify-center text-2xl frame-default relative cursor-pointer transition hover:scale-105" onclick="switchTab('passport')" title="點擊更換頭像或查看護照">
@@ -354,10 +348,9 @@
                         </div>
                         <div>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                <span id="header-student-identity" class="font-black text-xs sm:text-sm text-slate-800">三年一班 1號 陳小安</span>
+                                <span id="header-student-identity" class="font-black text-xs sm:text-sm text-slate-800">三年一班 1號 測試探險家</span>
                                 <span id="header-rank" class="text-[10px] sm:text-[11px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">見習小水手</span>
                             </div>
-                            <!-- 經驗值進度條 -->
                             <div class="flex items-center gap-2 mt-1">
                                 <div class="w-24 sm:w-28 h-2 bg-sky-200 rounded-full overflow-hidden">
                                     <div id="header-xp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width: 20%"></div>
@@ -369,7 +362,6 @@
 
                     <div class="h-8 w-0.5 bg-sky-200 hidden sm:block"></div>
 
-                    <!-- 已點亮燈塔數 -->
                     <div class="flex items-center gap-1.5 bg-sky-100/80 px-2.5 py-1.5 rounded-xl border border-sky-300" title="已點亮的 3D 知識燈塔">
                         <i class="ph-fill ph-lighthouse text-sky-600 text-lg"></i>
                         <div>
@@ -378,7 +370,6 @@
                         </div>
                     </div>
 
-                    <!-- 布可能量 -->
                     <div class="flex items-center gap-1.5 bg-amber-100/90 px-2.5 py-1.5 rounded-xl border border-amber-300">
                         <i class="ph-fill ph-lightning text-amber-500 text-lg animate-pulse"></i>
                         <div>
@@ -387,13 +378,11 @@
                         </div>
                     </div>
 
-                    <!-- ☁️ 雲端同步狀態徽章（點擊可手動立即同步） -->
                     <button id="cloud-sync-badge" onclick="manualCloudSync()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 hover:brightness-95 transition" title="點擊立即同步進度至雲端">
                         <span id="cloud-sync-icon">☁️</span>
                         <span id="cloud-sync-text" class="hidden md:inline">雲端已同步</span>
                     </button>
 
-                    <!-- 登出按鈕 -->
                     <button onclick="logoutStudent()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-black bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition" title="登出並切換其他學生帳號">
                         <i class="ph-bold ph-sign-out text-sm"></i>
                         <span class="hidden sm:inline">登出</span>
@@ -427,7 +416,6 @@
             <div id="world-3d-wrapper">
                 <canvas id="three-canvas"></canvas>
 
-                <!-- 左上與右上：操作提示與寫心得快捷鈕 -->
                 <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                     <div class="glass-hud px-3.5 py-2 rounded-2xl text-xs font-bold text-sky-950 flex items-center gap-2 pointer-events-auto">
                         <i class="ph-fill ph-hand-pointing text-sky-600 text-lg"></i>
@@ -439,12 +427,10 @@
                     </button>
                 </div>
 
-                <!-- 滑鼠指到 3D 物件時的即時懸浮標籤 -->
                 <div id="island-tooltip" class="opacity-0 fixed z-40 bg-slate-900/90 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-xl border border-white/20">
                     點擊開始挑戰
                 </div>
 
-                <!-- 底部中央：3D 視角快速飛行切換按鈕列 -->
                 <div class="absolute bottom-4 left-3 right-3 flex justify-center pointer-events-none">
                     <div class="glass-hud p-2 rounded-2xl flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pointer-events-auto">
                         <button onclick="flyToIsland('overview')" id="cam-overview" class="cam-btn bg-sky-600 text-white px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap flex items-center gap-1 transition shadow-sm">
@@ -465,7 +451,6 @@
                     </div>
                 </div>
 
-                <!-- 右側選中島嶼時彈出的「島嶼燈塔任務快速面板」 -->
                 <div id="selected-island-drawer" class="hidden absolute top-16 right-4 w-80 max-w-[calc(100%-2rem)] glass-hud rounded-3xl p-4 shadow-2xl border-2 border-white z-20">
                     <div class="flex items-center justify-between mb-2">
                         <h3 id="drawer-island-name" class="font-black text-base text-slate-800">奇幻森林島</h3>
@@ -478,7 +463,6 @@
                 </div>
             </div>
 
-            <!-- 四大島嶼任務總覽清單 -->
             <div class="flex items-center justify-between pt-2">
                 <h2 class="text-lg sm:text-xl font-black text-sky-950 flex items-center gap-2">
                     <i class="ph-fill ph-lighthouse text-amber-500 text-2xl"></i> 四大島嶼知識燈塔清單
@@ -533,14 +517,12 @@
         <!-- ==================== 4. 閱讀護照與 3D 榮譽徽章牆 ==================== -->
         <section id="view-passport" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                
-                <!-- 左側：探險家個人檔案與裝扮設定 -->
                 <div class="glass-hud rounded-3xl p-6 space-y-5">
                     <div class="flex items-center justify-between">
                         <h3 class="text-xl font-black text-slate-800 flex items-center gap-2">
                             <i class="ph-fill ph-identification-badge text-sky-500 text-2xl"></i> 探險家通行證
                         </h3>
-                        <span id="passport-username-tag" class="text-xs font-mono font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">ID: s101</span>
+                        <span id="passport-username-tag" class="text-xs font-mono font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">帳號: test01</span>
                     </div>
                     
                     <div class="flex flex-col items-center text-center p-5 bg-sky-50/80 rounded-2xl border border-sky-100">
@@ -548,7 +530,7 @@
                             <span id="passport-avatar">🦊</span>
                         </div>
                         <div id="passport-class-seat" class="text-xs font-black text-sky-700 bg-sky-100 px-3 py-0.5 rounded-full mb-1">三年一班・1號</div>
-                        <div id="passport-student-name" class="font-black text-xl text-slate-800">陳小安</div>
+                        <div id="passport-student-name" class="font-black text-xl text-slate-800">測試探險家</div>
                         <span id="passport-rank" class="mt-2 text-xs font-black bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">Lv.1 見習小水手</span>
                     </div>
 
@@ -587,7 +569,6 @@
                     </div>
                 </div>
 
-                <!-- 右側：榮譽金屬徽章牆、獎勵券背包與歷史閱讀心得日誌 -->
                 <div class="lg:col-span-2 space-y-6">
                     <div class="glass-hud rounded-3xl p-6">
                         <h3 class="text-xl font-black text-slate-800 flex items-center gap-2 mb-4">
@@ -620,7 +601,7 @@
 
     </main>
 
-    <!-- ==================== 互動繪本閱讀器 & 三關卡測驗視窗 (Quiz & Storybook Modal) ==================== -->
+    <!-- ==================== 互動繪本閱讀器 & 三關卡測驗視窗 ==================== -->
     <div id="quiz-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-sky-300 relative my-auto">
             <button onclick="closeQuizModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
@@ -686,27 +667,22 @@
                     </div>
                 </div>
 
-                <!-- 3D 翻頁繪本紙張卡片 -->
                 <div id="storybook-page-card" class="storybook-paper rounded-3xl p-5 sm:p-7 relative overflow-hidden">
                     <div class="flex items-center justify-between text-xs font-black text-amber-700 mb-3">
                         <span id="story-chapter-tag" class="bg-amber-200/70 px-3 py-1 rounded-full">第 1 頁</span>
                         <span id="story-page-indicator" class="bg-white/90 px-3 py-1 rounded-full border border-amber-200">第 1 / 4 頁</span>
                     </div>
 
-                    <!-- 大型插畫視覺區 -->
                     <div id="story-illustration-box" class="w-full py-5 px-4 mb-4 rounded-2xl bg-gradient-to-br from-sky-50 via-white to-amber-50 border border-amber-100 flex flex-col items-center justify-center text-center shadow-inner">
                         <div id="story-page-emoji" class="text-5xl sm:text-6xl mb-2 drop-shadow-sm select-none">🦊✉️🌲</div>
                         <div id="story-page-caption" class="text-xs font-bold text-amber-800/85">迷霧森林的早晨</div>
                     </div>
 
-                    <!-- 故事內文區 -->
                     <p id="story-page-text" class="text-base sm:text-lg text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]"></p>
 
-                    <!-- 底部頁碼圓點 -->
                     <div id="story-page-dots" class="flex justify-center gap-2 mt-5 pt-3 border-t border-amber-200/60"></div>
                 </div>
 
-                <!-- 繪本導覽按鈕 -->
                 <div class="flex items-center justify-between gap-3 pt-1">
                     <button id="story-prev-btn" onclick="prevStoryPage()" class="btn-3d bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-black px-4 sm:px-5 py-3 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none">
                         ⬅️ 上一頁
@@ -740,7 +716,7 @@
                 </div>
             </div>
 
-            <!-- 階段 3: 測驗結果結算 + 過關心得選填並同步雲端 -->
+            <!-- 階段 3: 測驗結果結算 -->
             <div id="quiz-step-result" class="hidden text-center space-y-4 py-2">
                 <div id="result-icon" class="w-20 h-20 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-4xl animate-bounce">🗼</div>
                 <div>
@@ -753,7 +729,6 @@
                     <span id="result-points-earned" class="text-base sm:text-lg font-black text-amber-700">+50 布可能量 & +50 EXP</span>
                 </div>
 
-                <!-- 過關後直接填寫閱讀心得並同步至老師雲端試算表 -->
                 <div id="post-quiz-journal-box" class="text-left bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-black text-emerald-900 flex items-center gap-1">
@@ -810,7 +785,7 @@
         </div>
     </div>
 
-    <!-- 自訂 Toast 與確認視窗 (完全不使用 alert/confirm) -->
+    <!-- 自訂 Toast 與確認視窗 -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
     <div id="confirm-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -827,11 +802,7 @@
 
     <!-- ==================== JavaScript 核心設定、雲端 API、書庫與 3D 引擎 ==================== -->
     <script>
-        // =========================================================================
         // ★ 老師雲端資料庫設定區 (Google Apps Script Web App URL)
-        // 將部署好的 https://script.google.com/macros/s/.../exec 貼入下方雙引號中，
-        // 上傳至 GitHub Pages 後，全班所有電腦/平板打開網站都會自動連結您的 Google 試算表！
-        // =========================================================================
         const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbwwr7Ek1KyP6B-03s2UoXx8nLoVtPYIoFjygDXhswlgquP1NiwklzhvOEXsLeeNKarhoA/exec"; // 老師可將 Google Apps Script 網頁應用程式網址貼在此處
 
         const GAS_URL_STORAGE_KEY = 'book_island_gas_url';
@@ -843,9 +814,7 @@
             return (DEFAULT_GAS_API_URL.trim() || customUrl);
         }
 
-        // =========================================================================
         // 1. 四大 3D 主題島嶼與 8 本完整 4 頁原創繪本題庫
-        // =========================================================================
         const ISLANDS = [
             {
                 id: 'forest',
@@ -910,30 +879,10 @@
                 coverEmoji: '🦊✉️',
                 summary: '小狐狸阿橘每天背著綠色郵差包在迷霧森林送信。有一天，他在老橡樹下撿到一封沒有寫收件人的神祕金色信封，展開了一場尋找信件主人的溫暖冒險！',
                 pages: [
-                    {
-                        chapter: '第 1 頁・迷霧森林的綠色郵差',
-                        emoji: '🦊🎒🌲',
-                        caption: '清晨的迷霧森林，小狐狸阿橘準時出發送信',
-                        text: '在綠意盎然的迷霧森林裡，小狐狸阿橘是大家最信賴的「郵差」。每天太陽剛升起，阿橘就會背起心愛的綠色郵差包，踏著鋪滿松針的小路，把一封封信件準時送到松鼠與貓頭鷹的家門口。'
-                    },
-                    {
-                        chapter: '第 2 頁・樹根下的神祕金信封',
-                        emoji: '✨✉️🍂',
-                        caption: '老橡樹下躺著一封畫有銀杏葉的金色信封',
-                        text: '這天傍晚，阿橘經過老橡樹時，發現樹根旁掉了一封「沒有寫收件人的金色信封」。信封正面只畫著三片金黃色的銀杏葉和一顆小愛心，到底會是誰不小心弄丟的重要信件呢？'
-                    },
-                    {
-                        chapter: '第 3 頁・銀杏樹林裡的焦急小刺蝟',
-                        emoji: '🦔🍂💛',
-                        caption: '原來是小刺蝟要送給奶奶的生日感謝卡',
-                        text: '阿橘沒有私自拆開信封，而是循著「銀杏葉」的線索跑到森林東邊的銀杏樹林。果然看見小刺蝟正急得眼眶紅紅的——原來今天是刺蝟奶奶八十歲生日，小刺蝟不小心把親手畫的生日卡弄丟了！'
-                    },
-                    {
-                        chapter: '第 4 頁・最香甜的橡果派獎勵',
-                        emoji: '🥧🦊❤️',
-                        caption: '熱心助人與信守承諾是最珍貴的森林寶藏',
-                        text: '刺蝟奶奶收到金色信封後笑得合不攏嘴，還端出剛烤好的熱騰騰橡果派請阿橘吃。阿橘開心地搖著蓬鬆的大尾巴心想：「能夠熱心助人、把每封信安全送到主人手上，真是世界上最幸福的事！」'
-                    }
+                    { chapter: '第 1 頁・迷霧森林的綠色郵差', emoji: '🦊🎒🌲', caption: '清晨的迷霧森林，小狐狸阿橘準時出發送信', text: '在綠意盎然的迷霧森林裡，小狐狸阿橘是大家最信賴的「郵差」。每天太陽剛升起，阿橘就會背起心愛的綠色郵差包，踏著鋪滿松針的小路，把一封封信件準時送到松鼠與貓頭鷹的家門口。' },
+                    { chapter: '第 2 頁・樹根下的神祕金信封', emoji: '✨✉️🍂', caption: '老橡樹下躺著一封畫有銀杏葉的金色信封', text: '這天傍晚，阿橘經過老橡樹時，發現樹根旁掉了一封「沒有寫收件人的金色信封」。信封正面只畫著三片金黃色的銀杏葉和一顆小愛心，到底會是誰不小心弄丟的重要信件呢？' },
+                    { chapter: '第 3 頁・銀杏樹林裡的焦急小刺蝟', emoji: '🦔🍂💛', caption: '原來是小刺蝟要送給奶奶的生日感謝卡', text: '阿橘沒有私自拆開信封，而是循著「銀杏葉」的線索跑到森林東邊的銀杏樹林。果然看見小刺蝟正急得眼眶紅紅的——原來今天是刺蝟奶奶八十歲生日，小刺蝟不小心把親手畫的生日卡弄丟了！' },
+                    { chapter: '第 4 頁・最香甜的橡果派獎勵', emoji: '🥧🦊❤️', caption: '熱心助人與信守承諾是最珍貴的森林寶藏', text: '刺蝟奶奶收到金色信封後笑得合不攏嘴，還端出剛烤好的熱騰騰橡果派請阿橘吃。阿橘開心地搖著蓬鬆的大尾巴心想：「能夠熱心助人、把每封信安全送到主人手上，真是世界上最幸福的事！」' }
                 ],
                 questions: [
                     { q: '小狐狸阿橘在森林裡擔任什麼工作？', options: ['森林消防員', '郵差', '麵包師傅'], answer: 1 },
@@ -953,30 +902,10 @@
                 coverEmoji: '🌰🎵',
                 summary: '秋天音樂祭快到了，松鼠小迪在整理儲藏室時，發現幾顆有天然小孔的橡果在微風吹過時會發出美妙音階！他決定邀請森林夥伴一起組建最特別的橡果合唱團。',
                 pages: [
-                    {
-                        chapter: '第 1 頁・微風吹過的奇妙哨音',
-                        emoji: '🐿️🌰🍃',
-                        caption: '有小圓孔的空心橡果發出了清脆的 Do Re Mi',
-                        text: '秋天的森林音樂祭即將登場！愛聽音樂的松鼠小迪在樹洞整理橡果時，一陣秋風吹進窗戶，幾顆「有天然小圓孔的空心橡果」竟然發出了像陶笛一樣清脆的 Do、Re、Mi 音階聲！'
-                    },
-                    {
-                        chapter: '第 2 頁・大小橡果的音高秘密',
-                        emoji: '🎶🔍🌰',
-                        caption: '大橡果聲音低沉、小橡果聲音清脆高亢',
-                        text: '小迪好奇地把橡果排成一列反覆測試，發現了一個有趣的科學秘密：原來「越大的橡果吹出的聲音越低沉，越小的橡果聲音越高亢」！他按照大小挑選出七顆橡果，剛好湊齊完整的七個音符。'
-                    },
-                    {
-                        chapter: '第 3 頁・一個人的氣息不夠用',
-                        emoji: '🐸🐦🥁',
-                        caption: '青蛙打節拍、小山雀與兔子一起合奏',
-                        text: '可是小迪只有一張嘴巴，沒辦法同時吹出好聽的和弦。於是他邀請「青蛙阿綠用荷葉打節拍」，再請小山雀和長耳兔各自負責不同大小的橡果哨子，大家每天傍晚都在大樹下練習合奏。'
-                    },
-                    {
-                        chapter: '第 4 頁・驚豔全場的秋夜音樂會',
-                        emoji: '🌕🎼👏',
-                        caption: '團結合作讓平凡的橡果變成最美妙的樂器',
-                        text: '音樂祭當晚，當「橡果合唱團」吹奏出輕快又溫暖的森林圓舞曲時，全場動物都陶醉地跟著拍手搖擺！小迪開心地明白，只要用心觀察並與朋友團結合作，平凡的事物也能創造奇蹟。'
-                    }
+                    { chapter: '第 1 頁・微風吹過的奇妙哨音', emoji: '🐿️🌰🍃', caption: '有小圓孔的空心橡果發出了清脆的 Do Re Mi', text: '秋天的森林音樂祭即將登場！愛聽音樂的松鼠小迪在樹洞整理橡果時，一陣秋風吹進窗戶，幾顆「有天然小圓孔的空心橡果」竟然發出了像陶笛一樣清脆的 Do、Re、Mi 音階聲！' },
+                    { chapter: '第 2 頁・大小橡果的音高秘密', emoji: '🎶🔍🌰', caption: '大橡果聲音低沉、小橡果聲音清脆高亢', text: '小迪好奇地把橡果排成一列反覆測試，發現了一個有趣的科學秘密：原來「越大的橡果吹出的聲音越低沉，越小的橡果聲音越高亢」！他按照大小挑選出七顆橡果，剛好湊齊完整的七個音符。' },
+                    { chapter: '第 3 頁・一個人的氣息不夠用', emoji: '🐸🐦🥁', caption: '青蛙打節拍、小山雀與兔子一起合奏', text: '可是小迪只有一張嘴巴，沒辦法同時吹出好聽的和弦。於是他邀請「青蛙阿綠用荷葉打節拍」，再請小山雀和長耳兔各自負責不同大小的橡果哨子，大家每天傍晚都在大樹下練習合奏。' },
+                    { chapter: '第 4 頁・驚豔全場的秋夜音樂會', emoji: '🌕🎼👏', caption: '團結合作讓平凡的橡果變成最美妙的樂器', text: '音樂祭當晚，當「橡果合唱團」吹奏出輕快又溫暖的森林圓舞曲時，全場動物都陶醉地跟著拍手搖擺！小迪開心地明白，只要用心觀察並與朋友團結合作，平凡的事物也能創造奇蹟。' }
                 ],
                 questions: [
                     { q: '為什麼松鼠小迪收集的那幾顆橡果會發出音樂聲？', options: ['裡面裝了小喇叭', '空心橡果上有天然小圓孔，風吹過產生哨音', '被魔法仙子施了咒語'], answer: 1 },
@@ -996,30 +925,10 @@
                 coverEmoji: '🌙🧀',
                 summary: '小太空鼠米米一直以為黃澄澄的月亮是一塊大起司！直到他穿上太空衣飛上月球建立實驗室，才發現月球表面滿是隕石坑，而且跳一下就能飛得超高！',
                 pages: [
-                    {
-                        chapter: '第 1 頁・月亮真的能吃嗎？',
-                        emoji: '🐭🔭🌕',
-                        caption: '坑坑洞洞的黃月亮看起來就像切達起司',
-                        text: '小太空鼠米米每天晚上拿著望遠鏡看著夜空，看著圓圓黃黃、表面還有許多小凹洞的月亮，忍不住流口水說：「月亮一定是一塊超級巨大的美味起司！」他決定搭乘小火箭親自去一探究竟。'
-                    },
-                    {
-                        chapter: '第 2 頁・灰撲撲的隕石坑大地',
-                        emoji: '🚀🌑🪨',
-                        caption: '原來凹洞不是起司氣孔，而是太空岩石撞擊的隕石坑',
-                        text: '火箭平安降落月球後，米米戴好頭盔踏出艙門，卻發現地上全是灰白色的岩石與細沙，一點起司香味也沒有！機器人助手告訴他：「月球表面的凹洞叫做『隕石坑』，是以前太空中的小石頭撞擊形成的喔！」'
-                    },
-                    {
-                        chapter: '第 3 頁・超級輕盈的月球跳躍',
-                        emoji: '🧑‍🚀✨🦘',
-                        caption: '月球引力只有地球的六分之一！',
-                        text: '雖然沒有起司可以吃，但米米輕輕往上一跳，竟然像超人一樣飛起了三層樓高！原來「月球的引力只有地球的六分之一」，所以在月球上每個人都能輕鬆變成跳高冠軍，連搬起大石頭都變得好輕鬆。'
-                    },
-                    {
-                        chapter: '第 4 頁・開張！太空起司實驗室',
-                        emoji: '🧀🏠🌍',
-                        caption: '看著藍色的地球，分享真正的起司餅乾',
-                        text: '米米在月球基地裡打開自己從地球帶來的「起司餅乾」，一邊看著遠方美麗的藍色地球，一邊把採集到的月球岩石放進顯微鏡觀察，正式成立了宇宙第一座「月亮起司科學實驗室」！'
-                    }
+                    { chapter: '第 1 頁・月亮真的能吃嗎？', emoji: '🐭🔭🌕', caption: '坑坑洞洞的黃月亮看起來就像切達起司', text: '小太空鼠米米每天晚上拿著望遠鏡看著夜空，看著圓圓黃黃、表面還有許多小凹洞的月亮，忍不住流口水說：「月亮一定是一塊超級巨大的美味起司！」他決定搭乘小火箭親自去一探究竟。' },
+                    { chapter: '第 2 頁・灰撲撲的隕石坑大地', emoji: '🚀🌑🪨', caption: '原來凹洞不是起司氣孔，而是太空岩石撞擊的隕石坑', text: '火箭平安降落月球後，米米戴好頭盔踏出艙門，卻發現地上全是灰白色的岩石與細沙，一點起司香味也沒有！機器人助手告訴他：「月球表面的凹洞叫做『隕石坑』，是以前太空中的小石頭撞擊形成的喔！」' },
+                    { chapter: '第 3 頁・超級輕盈的月球跳躍', emoji: '🧑‍🚀✨🦘', caption: '月球引力只有地球的六分之一！', text: '雖然沒有起司可以吃，但米米輕輕往上一跳，竟然像超人一樣飛起了三層樓高！原來「月球的引力只有地球的六分之一」，所以在月球上每個人都能輕鬆變成跳高冠軍，連搬起大石頭都變得好輕鬆。' },
+                    { chapter: '第 4 頁・開張！太空起司實驗室', emoji: '🧀🏠🌍', caption: '看著藍色的地球，分享真正的起司餅乾', text: '米米在月球基地裡打開自己從地球帶來的「起司餅乾」，一邊看著遠方美麗的藍色地球，一邊把採集到的月球岩石放進顯微鏡觀察，正式成立了宇宙第一座「月亮起司科學實驗室」！' }
                 ],
                 questions: [
                     { q: '小太空鼠米米還沒登陸月球前，原本以為月亮是什麼做的？', options: ['巨大的檸檬蛋糕', '巨大的美味起司', '黃色的氣球'], answer: 1 },
@@ -1039,30 +948,10 @@
                 coverEmoji: '🕳️📡',
                 summary: '星際救援隊收到來自天鵝座方向的求救訊號！無人探測船「領航號」太靠近重力極強的黑洞，連光線都差點無法逃脫，少年通訊官小宇必須運用科學知識解救它！',
                 pages: [
-                    {
-                        chapter: '第 1 頁・來自深空的慢速求救訊號',
-                        emoji: '📡🛸🌌',
-                        caption: '強大重力場讓訊號頻率發生了變化',
-                        text: '西元2065年，星際救援船上的少年通訊官小宇收到一串斷斷續續的摩斯密碼。原來是科學探測船「領航號」在宇宙航行時，不小心偏離航道，正一步步靠近神祕的「黑洞」外圍！'
-                    },
-                    {
-                        chapter: '第 2 頁・連光都跑不掉的隱形怪獸',
-                        emoji: '🕳️💫🔭',
-                        caption: '透過周圍發光的吸積盤找出黑洞位置',
-                        text: '黑洞本身不會發光，重力強大到「一旦跨過事件視界，連跑最快的光線都無法逃脫」！幸好小宇利用望遠鏡觀察黑洞周圍高速旋轉發熱的亮橘色氣體環——「吸積盤」，精準鎖定了黑洞的邊界。'
-                    },
-                    {
-                        chapter: '第 3 頁・借力使力的彈弓脫困法',
-                        emoji: '🚀↩️⚡',
-                        caption: '在安全距離外利用重力彈弓效應加速脫離',
-                        text: '領航號還沒掉進最後邊界，但燃料只剩下一點點！小宇冷靜計算軌道，發送指令讓領航號沿著黑洞外圍切線點火，利用「重力彈弓效應」借用引力甩尾加速，就像溜冰選手轉彎一樣衝出險境！'
-                    },
-                    {
-                        chapter: '第 4 頁・珍貴的宇宙科學數據',
-                        emoji: '🛰️📊🏆',
-                        caption: '冷靜運用物理知識，完成不可能的救援',
-                        text: '領航號成功脫離險境並與救援船會合，還帶回了黑洞邊緣極為珍貴的磁場與X光觀測數據！艦長拍拍小宇的肩膀讚嘆：「冷靜的頭腦與紮實的科學知識，就是太空探險家最強大的武器！」'
-                    }
+                    { chapter: '第 1 頁・來自深空的慢速求救訊號', emoji: '📡🛸🌌', caption: '強大重力場讓訊號頻率發生了變化', text: '西元2065年，星際救援船上的少年通訊官小宇收到一串斷斷續續的摩斯密碼。原來是科學探測船「領航號」在宇宙航行時，不小心偏離航道，正一步步靠近神祕的「黑洞」外圍！' },
+                    { chapter: '第 2 頁・連光都跑不掉的隱形怪獸', emoji: '🕳️💫🔭', caption: '透過周圍發光的吸積盤找出黑洞位置', text: '黑洞本身不會發光，重力強大到「一旦跨過事件視界，連跑最快的光線都無法逃脫」！幸好小宇利用望遠鏡觀察黑洞周圍高速旋轉發熱的亮橘色氣體環——「吸積盤」，精準鎖定了黑洞的邊界。' },
+                    { chapter: '第 3 頁・借力使力的彈弓脫困法', emoji: '🚀↩️⚡', caption: '在安全距離外利用重力彈弓效應加速脫離', text: '領航號還沒掉進最後邊界，但燃料只剩下一點點！小宇冷靜計算軌道，發送指令讓領航號沿著黑洞外圍切線點火，利用「重力彈弓效應」借用引力甩尾加速，就像溜冰選手轉彎一樣衝出險境！' },
+                    { chapter: '第 4 頁・珍貴的宇宙科學數據', emoji: '🛰️📊🏆', caption: '冷靜運用物理知識，完成不可能的救援', text: '領航號成功脫離險境並與救援船會合，還帶回了黑洞邊緣極為珍貴的磁場與X光觀測數據！艦長拍拍小宇的肩膀讚嘆：「冷靜的頭腦與紮實的科學知識，就是太空探險家最強大的武器！」' }
                 ],
                 questions: [
                     { q: '為什麼我們沒辦法直接看到黑洞本體？', options: ['因為黑洞體積比螞蟻還小', '因為黑洞重力極強，連光線一旦進入事件視界都無法逃脫', '因為黑洞只會在晚上出現'], answer: 1 },
@@ -1082,30 +971,10 @@
                 coverEmoji: '🏯🧱',
                 summary: '阿明在參觀台南安平古堡時，發現老榕樹盤繞的紅磚城牆藏著四百年前「熱蘭遮城」的建築智慧！沒有現代水泥的古人，竟然用糯米與牡蠣殼灰砌出超堅固城牆！',
                 pages: [
-                    {
-                        chapter: '第 1 頁・白色瞭望塔下的百年紅磚',
-                        emoji: '🏯🌳☀️',
-                        caption: '走進台南安平古堡，探索台灣最古老的城堡遺跡',
-                        text: '週末早晨，阿明跟著老師來到台南著名的「安平古堡」戶外教學。高聳的白色瞭望塔旁，保留著一段被老榕樹氣根緊緊盤繞的古老紅磚城牆，歷經近四百年風吹日曬依然屹立不搖！'
-                    },
-                    {
-                        chapter: '第 2 頁・大航海時代的熱蘭遮城',
-                        emoji: '⛵🗺️🏰',
-                        caption: '西元1624年興建的熱蘭遮城曾是國際貿易樞紐',
-                        text: '導覽老師指著古地圖解說：「安平古堡在四百年前最早稱為『熱蘭遮城』，是十七世紀大航海時代在台江內海沙洲上建造的重要城堡，當時世界各地的商船都會來這裡交換鹿皮、蔗糖與瓷器喔！」'
-                    },
-                    {
-                        chapter: '第 3 頁・糯米與牡蠣殼灰的三合土魔法',
-                        emoji: '🧱🍚🦪',
-                        caption: '古人用糖水、糯米汁與牡蠣殼灰調製天然黏著劑',
-                        text: '阿明好奇地問：「以前沒有現代水泥，紅磚怎麼黏得這麼牢？」老師笑著說：「古人把海邊常見的牡蠣殼燒成灰，再加入『糯米汁與糖水』攪拌成俗稱的三合土，乾掉之後比石頭還要堅硬呢！」'
-                    },
-                    {
-                        chapter: '第 4 頁・城牆上的鐵剪刀印記',
-                        emoji: '✂️🧱❤️',
-                        caption: '認識家鄉古蹟，做個守護文化的小尖兵',
-                        text: '老師還帶大家找到城牆上像剪刀形狀的「鐵剪刀（壁鎖）」遺跡，那是當年用來固定橫樑、防止牆壁傾斜的巧思。阿明把這些發現寫進探險筆記，對台南家鄉深厚的歷史文化充滿驕傲！'
-                    }
+                    { chapter: '第 1 頁・白色瞭望塔下的百年紅磚', emoji: '🏯🌳☀️', caption: '走進台南安平古堡，探索台灣最古老的城堡遺跡', text: '週末早晨，阿明跟著老師來到台南著名的「安平古堡」戶外教學。高聳的白色瞭望塔旁，保留著一段被老榕樹氣根緊緊盤繞的古老紅磚城牆，歷經近四百年風吹日曬依然屹立不搖！' },
+                    { chapter: '第 2 頁・大航海時代的熱蘭遮城', emoji: '⛵🗺️🏰', caption: '西元1624年興建的熱蘭遮城曾是國際貿易樞紐', text: '導覽老師指著古地圖解說：「安平古堡在四百年前最早稱為『熱蘭遮城』，是十七世紀大航海時代在台江內海沙洲上建造的重要城堡，當時世界各地的商船都會來這裡交換鹿皮、蔗糖與瓷器喔！」' },
+                    { chapter: '第 3 頁・糯米與牡蠣殼灰的三合土魔法', emoji: '🧱🍚🦪', caption: '古人用糖水、糯米汁與牡蠣殼灰調製天然黏著劑', text: '阿明好奇地問：「以前沒有現代水泥，紅磚怎麼黏得這麼牢？」老師笑著說：「古人把海邊常見的牡蠣殼燒成灰，再加入『糯米汁與糖水』攪拌成俗稱的三合土，乾掉之後比石頭還要堅硬呢！」' },
+                    { chapter: '第 4 頁・城牆上的鐵剪刀印記', emoji: '✂️🧱❤️', caption: '認識家鄉古蹟，做個守護文化的小尖兵', text: '老師還帶大家找到城牆上像剪刀形狀的「鐵剪刀（壁鎖）」遺跡，那是當年用來固定橫樑、防止牆壁傾斜的巧思。阿明把這些發現寫進探險筆記，對台南家鄉深厚的歷史文化充滿驕傲！' }
                 ],
                 questions: [
                     { q: '台南的「安平古堡」在四百年前大航海時代最早被稱為什麼城？', options: ['熱蘭遮城', '紫禁城', '億載金城'], answer: 0 },
@@ -1125,30 +994,10 @@
                 coverEmoji: '🗺️🦁',
                 summary: '小潔在阿公的舊木箱裡找到一張畫著「劍獅、窄門與古井」的泛黃藏寶圖！兄妹倆穿梭在台南安平老街的巷弄間解謎，意外揭開了早期居民辟邪祈福的生活智慧。',
                 pages: [
-                    {
-                        chapter: '第 1 頁・阿公木箱裡的泛黃地圖',
-                        emoji: '📦🗺️👧',
-                        caption: '地圖上畫著三道謎題：口咬寶劍的獅子、摸乳巷與古井',
-                        text: '暑假回台南阿公家時，小潔在閣樓木箱裡發現一張阿公童年手繪的「府城老街藏寶圖」！地圖上寫著：「只要依序找出安平巷弄裡『口咬七星劍的守護神』，就能找到阿公珍藏的童年寶物！」'
-                    },
-                    {
-                        chapter: '第 2 頁・門楣上的威風守護神：劍獅',
-                        emoji: '🦁🗡️🚪',
-                        caption: '劍柄向左為祈福、向右為辟邪、雙劍則是止煞',
-                        text: '小潔和哥哥走進鋪著紅磚的延平老街，在老宅門楣上找到了地圖裡畫的「安平劍獅」！老街伯伯告訴他們，以前水師士兵操練回家會把盾牌與寶劍掛在門上，久而久之演變成安平特有的辟邪吉祥物「劍獅」。'
-                    },
-                    {
-                        chapter: '第 3 頁・彎曲巷弄防海風的建築智慧',
-                        emoji: '🏘️🌬️🧭',
-                        caption: '安平老街巷弄窄小彎曲，原來是為了阻擋強勁海風',
-                        text: '接著他們順著地圖穿過蜿蜒曲折的小巷。哥哥發現老街的巷子既窄又不會筆直到底，阿公後來解釋：「因為安平靠海，早期居民故意把巷弄設計得彎彎曲曲，才能有效阻擋冬天強勁的海風與防範海盜直衝！」'
-                    },
-                    {
-                        chapter: '第 4 頁・百年古井旁的時光寶盒',
-                        emoji: '🏺🍬😊',
-                        caption: '最棒的寶藏是代代相傳的家族記憶與老街文化',
-                        text: '最後他們來到老宅後院的古井旁，在阿公笑咪咪的指引下，從老磚塊下取出一個鐵盒——裡面裝著老街傳統蜜餞券與阿公小時候的全家福照片！這趟解謎之旅讓小潔深深愛上了充滿故事的府城老街。'
-                    }
+                    { chapter: '第 1 頁・阿公木箱裡的泛黃地圖', emoji: '📦🗺️👧', caption: '地圖上畫著三道謎題：口咬寶劍的獅子、摸乳巷與古井', text: '暑假回台南阿公家時，小潔在閣樓木箱裡發現一張阿公童年手繪的「府城老街藏寶圖」！地圖上寫著：「只要依序找出安平巷弄裡『口咬七星劍的守護神』，就能找到阿公珍藏的童年寶物！」' },
+                    { chapter: '第 2 頁・門楣上的威風守護神：劍獅', emoji: '🦁🗡️🚪', caption: '劍柄向左為祈福、向右為辟邪、雙劍則是止煞', text: '小潔和哥哥走進鋪著紅磚的延平老街，在老宅門楣上找到了地圖裡畫的「安平劍獅」！老街伯伯告訴他們，以前水師士兵操練回家會把盾牌與寶劍掛在門上，久而久之演變成安平特有的辟邪吉祥物「劍獅」。' },
+                    { chapter: '第 3 頁・彎曲巷弄防海風的建築智慧', emoji: '🏘️🌬️🧭', caption: '安平老街巷弄窄小彎曲，原來是為了阻擋強勁海風', text: '接著他們順著地圖穿過蜿蜒曲折的小巷。哥哥發現老街的巷子既窄又不會筆直到底，阿公後來解釋：「因為安平靠海，早期居民故意把巷弄設計得彎彎曲曲，才能有效阻擋冬天強勁的海風與防範海盜直衝！」' },
+                    { chapter: '第 4 頁・百年古井旁的時光寶盒', emoji: '🏺🍬😊', caption: '最棒的寶藏是代代相傳的家族記憶與老街文化', text: '最後他們來到老宅後院的古井旁，在阿公笑咪咪的指引下，從老磚塊下取出一個鐵盒——裡面裝著老街傳統蜜餞券與阿公小時候的全家福照片！這趟解謎之旅讓小潔深深愛上了充滿故事的府城老街。' }
                 ],
                 questions: [
                     { q: '小潔在安平老街門楣上找到「口咬寶劍的獅子」，是當地特有的什麼辟邪吉祥物？', options: ['安平劍獅', '風獅爺', '石虎將軍'], answer: 0 },
@@ -1168,30 +1017,10 @@
                 coverEmoji: '🎨🌈',
                 summary: '雨過天晴，天空小畫家準備畫出彩虹時，卻發現調色盤上只剩下「紅、黃、藍」三罐顏料！綠色、橘色和紫色都不見了，該怎麼辦才能變出七彩彩虹呢？',
                 pages: [
-                    {
-                        chapter: '第 1 頁・只剩三罐顏料的調色盤',
-                        emoji: '🌧️🎨😱',
-                        caption: '雨停了，但橘色、綠色和紫色顏料全都用光了！',
-                        text: '午後陣雨剛停，天空小畫家波波提著畫桶飛上雲端，準備在藍天畫出一道大彩虹。沒想到打開畫箱一看，糟了！調色盤上竟然只剩下「紅色、黃色、藍色」三罐基本顏料，其他顏色全都用光了！'
-                    },
-                    {
-                        chapter: '第 2 頁・紅加黃與黃加藍的混色魔法',
-                        emoji: '🔴➕🟡',
-                        caption: '紅色加黃色變成橘色，黃色加藍色變成翠綠色！',
-                        text: '太陽公公笑著提醒他：「別緊張，試試把兩種顏色牽手混在一起吧！」波波把「紅色加黃色」攪拌均勻，哇！立刻變出了溫暖的「橘色」；接著又把「黃色加藍色」混在一起，馬上變出了像嫩葉一樣的「綠色」！'
-                    },
-                    {
-                        chapter: '第 3 頁・最後一塊拼圖：神祕紫色',
-                        emoji: '🔵➕🔴',
-                        caption: '藍色加紅色，調出夢幻的葡萄紫！',
-                        text: '波波越玩越開心，他再把「藍色加紅色」輕輕調合，調色盤裡頓時出現了夢幻的「紫色」！原來紅、黃、藍就是神奇的色彩三原色，只要互相搭配就能變化出千變萬化的美麗色彩。'
-                    },
-                    {
-                        chapter: '第 4 頁・橫跨天際的微笑大彩虹',
-                        emoji: '🌈☀️🥳',
-                        caption: '七彩光芒照亮大地，動物們開心歡呼',
-                        text: '波波揮動大畫筆，一筆一筆在天空刷出紅、橙、黃、綠、藍、靛、紫的絢麗大彩虹！地上的小朋友與小動物們抬起頭，看見雨後最燦爛的彩虹橋，全都開心地拍手歡呼！'
-                    }
+                    { chapter: '第 1 頁・只剩三罐顏料的調色盤', emoji: '🌧️🎨😱', caption: '雨停了，但橘色、綠色和紫色顏料全都用光了！', text: '午後陣雨剛停，天空小畫家波波提著畫桶飛上雲端，準備在藍天畫出一道大彩虹。沒想到打開畫箱一看，糟了！調色盤上竟然只剩下「紅色、黃色、藍色」三罐基本顏料，其他顏色全都用光了！' },
+                    { chapter: '第 2 頁・紅加黃與黃加藍的混色魔法', emoji: '🔴➕🟡', caption: '紅色加黃色變成橘色，黃色加藍色變成翠綠色！', text: '太陽公公笑著提醒他：「別緊張，試試把兩種顏色牽手混在一起吧！」波波把「紅色加黃色」攪拌均勻，哇！立刻變出了溫暖的「橘色」；接著又把「黃色加藍色」混在一起，馬上變出了像嫩葉一樣的「綠色」！' },
+                    { chapter: '第 3 頁・最後一塊拼圖：神祕紫色', emoji: '🔵➕🔴', caption: '藍色加紅色，調出夢幻的葡萄紫！', text: '波波越玩越開心，他再把「藍色加紅色」輕輕調合，調色盤裡頓時出現了夢幻的「紫色」！原來紅、黃、藍就是神奇的色彩三原色，只要互相搭配就能變化出千變萬化的美麗色彩。' },
+                    { chapter: '第 4 頁・橫跨天際的微笑大彩虹', emoji: '🌈☀️🥳', caption: '七彩光芒照亮大地，動物們開心歡呼', text: '波波揮動大畫筆，一筆一筆在天空刷出紅、橙、黃、綠、藍、靛、紫的絢麗大彩虹！地上的小朋友與小動物們抬起頭，看見雨後最燦爛的彩虹橋，全都開心地拍手歡呼！' }
                 ],
                 questions: [
                     { q: '天空小畫家波波打開畫箱時，原本只剩下哪三罐「三原色」顏料？', options: ['黑色、白色、灰色', '紅色、黃色、藍色', '粉紅色、金色、銀色'], answer: 1 },
@@ -1211,30 +1040,10 @@
                 coverEmoji: '🐑☁️',
                 summary: '暴風雨的夜晚，一隻從天空掉下來、全身濕淋淋變成灰色的小雲羊敲了敲小女孩樂樂的窗戶。樂樂用溫暖的吹風機與愛心照顧牠，幫小雲羊重返晴朗藍天！',
                 pages: [
-                    {
-                        chapter: '第 1 頁・窗台上的灰色小訪客',
-                        emoji: '⛈️🪟🐑',
-                        caption: '吸飽雨水的雲朵小羊變得重重的飛不起來',
-                        text: '轟隆隆的雷雨夜裡，小女孩樂樂聽見窗戶傳來輕輕的「叩、叩」聲。打開窗戶一看，竟然是一隻從天空掉下來的「雲朵小羊」！因為吸飽了太多雨水，小雲羊全身灰撲撲又沉甸甸的，再也飛不回天上。'
-                    },
-                    {
-                        chapter: '第 2 頁・微風吹乾變回蓬鬆白雲',
-                        emoji: '💨🤍🐑',
-                        caption: '不能用太燙的火烤，要用溫和暖風慢慢吹乾',
-                        text: '樂樂趕緊拿乾毛巾幫小雲羊擦拭，並打開吹風機調到「溫和的微風模式」替牠吹乾毛髮。隨著水氣慢慢散去，灰色的小雲羊奇蹟似地變回雪白蓬鬆的棉花糖模樣，身體也開始輕飄飄地浮了起來！'
-                    },
-                    {
-                        chapter: '第 3 頁・甜甜的棉花糖美夢',
-                        emoji: '🛏️🌙✨',
-                        caption: '小雲羊陪伴怕打雷的樂樂安心入睡',
-                        text: '平常最怕打雷聲的樂樂，今晚抱著軟綿綿、帶著陽光氣息的小雲羊一起躺在床上。小雲羊輕輕哼著天空搖籃曲，讓樂樂做了一個在雲端溜滑梯的超甜美夢，一覺睡到天亮。'
-                    },
-                    {
-                        chapter: '第 4 頁・晴空中的愛心雲朵問候',
-                        emoji: '☀️☁️💖',
-                        caption: '善意與溫柔照顧，會在心裡留下最美的風景',
-                        text: '隔天早晨陽光普照，恢復活力的小雲羊在窗邊蹭蹭樂樂的臉頰道謝，輕快地跳回蔚藍天空與羊群團聚。當樂樂抬頭仰望時，小雲羊還特地變成一朵大大的「愛心形狀白雲」向她揮手道別呢！'
-                    }
+                    { chapter: '第 1 頁・窗台上的灰色小訪客', emoji: '⛈️🪟🐑', caption: '吸飽雨水的雲朵小羊變得重重的飛不起來', text: '轟隆隆的雷雨夜裡，小女孩樂樂聽見窗戶傳來輕輕的「叩、叩」聲。打開窗戶一看，竟然是一隻從天空掉下來的「雲朵小羊」！因為吸飽了太多雨水，小雲羊全身灰撲撲又沉甸甸的，再也飛不回天上。' },
+                    { chapter: '第 2 頁・微風吹乾變回蓬鬆白雲', emoji: '💨🤍🐑', caption: '不能用太燙的火烤，要用溫和暖風慢慢吹乾', text: '樂樂趕緊拿乾毛巾幫小雲羊擦拭，並打開吹風機調到「溫和的微風模式」替牠吹乾毛髮。隨著水氣慢慢散去，灰色的小雲羊奇蹟似地變回雪白蓬鬆的棉花糖模樣，身體也開始輕飄飄地浮了起來！' },
+                    { chapter: '第 3 頁・甜甜的棉花糖美夢', emoji: '🛏️🌙✨', caption: '小雲羊陪伴怕打雷的樂樂安心入睡', text: '平常最怕打雷聲的樂樂，今晚抱著軟綿綿、帶著陽光氣息的小雲羊一起躺在床上。小雲羊輕輕哼著天空搖籃曲，讓樂樂做了一個在雲端溜滑梯的超甜美夢，一覺睡到天亮。' },
+                    { chapter: '第 4 頁・晴空中的愛心雲朵問候', emoji: '☀️☁️💖', caption: '善意與溫柔照顧，會在心裡留下最美的風景', text: '隔天早晨陽光普照，恢復活力的小雲羊在窗邊蹭蹭樂樂的臉頰道謝，輕快地跳回蔚藍天空與羊群團聚。當樂樂抬頭仰望時，小雲羊還特地變成一朵大大的「愛心形狀白雲」向她揮手道別呢！' }
                 ],
                 questions: [
                     { q: '為什麼雲朵小羊在雷雨夜會掉到樂樂的窗台上飛不起來？', options: ['因為吃太多青草變太胖', '因為吸飽了太多雨水變得灰撲撲又沉重', '因為忘記怎麼飛行了'], answer: 1 },
@@ -1255,7 +1064,6 @@
             { id: 'badge_master', name: '布可大博士', desc: '全島 8 座 3D 知識燈塔全數點亮', icon: '🎓', conditionText: '全島制霸 (8/8)' }
         ];
 
-        // 獎勵兌換所商品（嚴格對應規格能量點數）
         const STORE_ITEMS = [
             {
                 id: 'frame_royal',
@@ -1297,29 +1105,27 @@
 
         const BASE_AVATARS = ['🦊', '🐰', '🐻', '🦉', '🐱', '🐶', '🐼', '🐨', '🦁'];
 
-        // =========================================================================
-        // 2. 內建單機展示測試帳號庫 & 目前登入學生狀態管理
-        // =========================================================================
+        // 2. 內建測試帳號庫（含 test01 / 1234 與 s102 / 1234）
         const INITIAL_DEMO_STUDENTS = {
-            's101': {
-                username: 's101',
+            'test01': {
+                username: 'test01',
                 password: '1234',
                 className: '三年一班',
                 seatNo: '1',
-                studentName: '陳小安',
+                studentName: '測試探險家',
                 energy: 110,
                 exp: 170,
                 state: {
                     completedBooks: ['book_1', 'book_5', 'book_7'],
                     redeemedRewards: [
-                        { id: 'dragon_pet', name: '3D 噴火龍夥伴：小雷', icon: '🐲', date: '2026/12/08' }
+                        { id: 'dragon_pet', name: '3D 噴火龍夥伴：小雷', icon: '🐲', date: '2026/12/09' }
                     ],
                     journals: [
                         {
-                            id: 'j_101',
+                            id: 'j_test01',
                             bookTitle: '安平古堡的時光紅磚',
                             content: '原來安平古堡四百年前叫做熱蘭遮城，古人用糯米汁和牡蠣殼灰就能把紅磚黏得超級堅固！',
-                            date: '2026/12/08'
+                            date: '2026/12/09'
                         }
                     ],
                     avatar: '🐲',
@@ -1346,7 +1152,7 @@
             }
         };
 
-        let currentStudent = null; // 登入成功後載入的學生完整物件
+        let currentStudent = null;
 
         function getDemoDatabase() {
             try {
@@ -1369,7 +1175,6 @@
             } catch (e) { console.error(e); }
         }
 
-        // 確保雲端回傳的 student.state 欄位結構完整安全
         function normalizeStudentRecord(stu) {
             const st = stu.state && typeof stu.state === 'object' ? stu.state : {};
             return {
@@ -1390,7 +1195,6 @@
             };
         }
 
-        // 等級稱號計算：見習小水手 -> 尋寶探險家 -> 知識領航員 -> 布可大博士
         function getExplorerRank(exp, completedCount) {
             if (completedCount >= 8 || exp >= 380) return { lv: 4, title: '布可大博士', progress: 100 };
             if (completedCount >= 5 || exp >= 230) return { lv: 3, title: '知識領航員', progress: Math.min(98, 66 + ((exp - 200) / 180) * 34) };
@@ -1414,18 +1218,13 @@
             return badges;
         }
 
-        // =========================================================================
-        // 3. 無 CORS 錯誤的 Google Apps Script 雙向通訊協定 (Login & SaveProgress)
-        // =========================================================================
+        // 3. Google Apps Script 雙向同步與登入邏輯
         async function callGasApi(payload) {
             const apiUrl = getActiveGasApiUrl();
-            // 使用 text/plain;charset=utf-8 避免瀏覽器觸發 CORS OPTIONS Preflight
             const response = await fetch(apiUrl, {
                 method: 'POST',
                 redirect: 'follow',
-                headers: {
-                    'Content-Type': 'text/plain;charset=utf-8'
-                },
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(payload)
             });
             if (!response.ok) {
@@ -1451,7 +1250,7 @@
             } else if (mode === 'demo') {
                 badge.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-300 hover:brightness-95 transition';
                 icon.textContent = '💾';
-                text.textContent = customLabel || '本機展示存檔';
+                text.textContent = customLabel || '單機已存檔';
             } else if (mode === 'error') {
                 badge.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black bg-rose-100 text-rose-800 border border-rose-300 transition';
                 icon.textContent = '⚠️';
@@ -1459,23 +1258,6 @@
             }
         }
 
-        function updateLoginModeUI() {
-            const apiUrl = getActiveGasApiUrl();
-            const badge = document.getElementById('login-mode-badge');
-            const demoPanel = document.getElementById('demo-accounts-panel');
-
-            if (apiUrl) {
-                badge.className = 'cursor-pointer inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 hover:brightness-95 transition';
-                badge.innerHTML = '<span>🟢 已連結 Google 試算表雲端資料庫</span>';
-                if (demoPanel) demoPanel.classList.add('hidden');
-            } else {
-                badge.className = 'cursor-pointer inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 hover:brightness-95 transition';
-                badge.innerHTML = '<span>🟡 單機展示模式（點擊下方齒輪可貼上 Google 試算表網址）</span>';
-                if (demoPanel) demoPanel.classList.remove('hidden');
-            }
-        }
-
-        // 開啟 / 儲存 GAS 網址設定彈窗
         function openGasConfigModal() {
             document.getElementById('gas-url-input').value = getActiveGasApiUrl();
             document.getElementById('gas-config-modal').classList.remove('hidden');
@@ -1494,20 +1276,17 @@
                 showToast('🟢 已儲存 Google 試算表雲端資料庫網址！');
             } else {
                 localStorage.removeItem(GAS_URL_STORAGE_KEY);
-                showToast('🟡 已切換為單機展示模式');
+                showToast('🟡 已清除自訂網址');
             }
-            updateLoginModeUI();
             closeGasConfigModal();
         }
         function clearGasUrlConfig() {
             localStorage.removeItem(GAS_URL_STORAGE_KEY);
             document.getElementById('gas-url-input').value = '';
-            updateLoginModeUI();
             closeGasConfigModal();
-            showToast('🟡 已清除自訂網址，切回單機展示模式');
+            showToast('🟡 已清除自訂網址');
         }
 
-        // 登入表單輔助功能
         function togglePasswordVisibility() {
             const input = document.getElementById('login-password');
             const icon = document.getElementById('pwd-eye-icon');
@@ -1526,7 +1305,12 @@
             document.getElementById('login-error-box').classList.add('hidden');
         }
 
-        // 執行登入檢核 (action: "login")
+        // 一鍵帶入測試帳號（test01 / 1234）並立即登入
+        function quickFillAndLoginTestAccount() {
+            fillDemoAccount('test01', '1234');
+            handleLoginSubmit(null);
+        }
+
         async function handleLoginSubmit(e) {
             if (e) e.preventDefault();
             const username = document.getElementById('login-username').value.trim();
@@ -1546,7 +1330,6 @@
 
             try {
                 if (apiUrl) {
-                    // 正式呼叫 Google Apps Script 檢核帳號密碼
                     const res = await callGasApi({
                         action: 'login',
                         username: username,
@@ -1560,18 +1343,16 @@
                     currentStudent = normalizeStudentRecord(res.student);
                     setCloudSyncStatus('synced', '雲端已同步');
                 } else {
-                    // 單機展示模式檢核
-                    await new Promise(r => setTimeout(r, 350));
+                    await new Promise(r => setTimeout(r, 300));
                     const db = getDemoDatabase();
                     const found = db[username];
                     if (!found || String(found.password) !== String(password)) {
-                        throw new Error('單機展示模式：帳號或密碼錯誤（測試帳號 s101 或 s102，密碼 1234）');
+                        throw new Error('帳號或密碼錯誤（測試帳號 test01 或 s102，密碼 1234）');
                     }
                     currentStudent = normalizeStudentRecord(found);
-                    setCloudSyncStatus('demo', '單機展示存檔');
+                    setCloudSyncStatus('demo', '本機已存檔');
                 }
 
-                // 記住登入狀態（方便重新整理自動帶入）
                 if (remember) {
                     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
                         username: username,
@@ -1607,20 +1388,16 @@
             stopStorySpeech();
             localStorage.removeItem(SESSION_STORAGE_KEY);
             currentStudent = null;
-            // 重置 3D 場景燈塔與噴火龍為未點亮初始狀態
             sync3DWorldWithState();
             closeIslandDrawer();
             switchTab('map');
-            updateLoginModeUI();
             document.getElementById('login-overlay').classList.remove('hidden');
             showToast('👋 已安全登出探險家帳號！');
         }
 
-        // 雲端自動存檔 (action: "saveProgress")
         async function saveProgressToCloud(logEntry = null) {
             if (!currentStudent) return;
 
-            // 更新本地快取與單機展示庫
             const savedSessionRaw = localStorage.getItem(SESSION_STORAGE_KEY);
             if (savedSessionRaw) {
                 try {
@@ -1633,7 +1410,7 @@
             const apiUrl = getActiveGasApiUrl();
             if (!apiUrl) {
                 saveToDemoDatabase(currentStudent);
-                setCloudSyncStatus('demo', '單機已儲存');
+                setCloudSyncStatus('demo', '本機已儲存');
                 return;
             }
 
@@ -1680,9 +1457,7 @@
             showToast('🔄 正在將最新進度同步至 Google 試算表...');
         }
 
-        // 若有勾選「記住登入狀態」，重新整理時自動檢核並載入最新雲端資料
         async function tryAutoRestoreSession() {
-            updateLoginModeUI();
             const raw = localStorage.getItem(SESSION_STORAGE_KEY);
             if (!raw) return;
 
@@ -1697,9 +1472,7 @@
             }
         }
 
-        // =========================================================================
-        // 4. Three.js 3D 探險世界引擎 (海洋、四大主題島、8 座燈塔、小船與 3D 噴火龍)
-        // =========================================================================
+        // 4. Three.js 3D 探險世界引擎
         let scene, camera, renderer, controls;
         let oceanMesh, boatGroup, dragonGroup;
         let cloudsList = [];
@@ -2160,7 +1933,6 @@
             celebrationBursts.push(burstGroup);
         }
 
-        // ★ 3D 場景與目前登入學生資料即時連動（切換帳號立即更新燈塔與 3D 噴火龍）
         function sync3DWorldWithState() {
             if (!scene) return;
             const completed = currentStudent ? currentStudent.state.completedBooks : [];
@@ -2387,9 +2159,7 @@
             if (renderer && scene && camera) renderer.render(scene, camera);
         }
 
-        // =========================================================================
-        // 5. UI 介面渲染 (HUD、四大島嶼清單、3D 圖書館、兌換所、閱讀護照)
-        // =========================================================================
+        // 5. UI 介面渲染
         function updateHeaderUI() {
             if (!currentStudent) return;
             const doneCount = currentStudent.state.completedBooks.length;
@@ -2595,7 +2365,6 @@
             document.getElementById('stat-badges').textContent = unlockedBadges.length;
             document.getElementById('stat-logs').textContent = st.journals.length;
 
-            // 頭像清單（若已解鎖噴火龍則加入 🐲）
             const ownsDragon = st.dragonActive || hasRedeemedItem('dragon_pet');
             const availableAvatars = ownsDragon ? [...BASE_AVATARS, '🐲'] : BASE_AVATARS;
             document.getElementById('avatar-selector').innerHTML = availableAvatars.map(av => `
@@ -2604,7 +2373,6 @@
                 </button>
             `).join('');
 
-            // 特殊裝備穿脫控制（黃金榮耀頭像框 & 3D 噴火龍）
             const ownsFrame = st.equippedFrame || hasRedeemedItem('frame_royal');
             let equipHtml = '';
             equipHtml += `
@@ -2623,7 +2391,6 @@
                 </div>`;
             document.getElementById('special-equips-box').innerHTML = equipHtml;
 
-            // 榮譽徽章牆
             document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
                 const unlocked = unlockedBadges.includes(b.id);
                 return `
@@ -2634,7 +2401,6 @@
                 </div>`;
             }).join('');
 
-            // 獎勵兌換紀錄背包
             const couponsList = document.getElementById('my-coupons-list');
             if (st.redeemedRewards.length === 0) {
                 couponsList.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">尚未兌換任何獎勵，快去「獎勵兌換所」看看吧！</div>`;
@@ -2650,7 +2416,6 @@
                 `).join('');
             }
 
-            // 個人歷史閱讀心得日誌
             const logsList = document.getElementById('reflection-logs-list');
             if (st.journals.length === 0) {
                 logsList.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl">還沒有寫過閱讀心得喔！讀完繪本寫下心得可額外獲得能量！</div>`;
@@ -2667,9 +2432,7 @@
             }
         }
 
-        // =========================================================================
         // 6. 互動式立體翻頁繪本閱讀器、台灣繁體中文語音朗讀 & 三關卡測驗
-        // =========================================================================
         let currentQuizBook = null;
         let currentStoryPageIdx = 0;
         let storyFontLevel = 0;
@@ -2813,7 +2576,6 @@
             document.getElementById('story-page-text').className = `${sizeClasses[storyFontLevel + 1]} text-slate-800 leading-loose font-medium tracking-wide min-h-[115px]`;
         }
 
-        // 台灣繁體中文語音朗讀 (zh-TW)
         function toggleStorySpeech() {
             if (isSpeakingStory) stopStorySpeech();
             else speakCurrentStoryPage();
@@ -2996,7 +2758,6 @@
                 document.getElementById('result-reward-box').classList.remove('hidden');
 
                 if (!alreadyCompleted) {
-                    // 首次過關：+50 布可能量 & +50 EXP
                     currentStudent.state.completedBooks.push(currentQuizBook.id);
                     currentStudent.energy += 50;
                     currentStudent.exp += 50;
@@ -3013,7 +2774,6 @@
                         reflection: ''
                     });
                 } else {
-                    // 重複挑戰不重複加分，但可複習故事
                     document.getElementById('result-points-earned').textContent = '已完成過此燈塔（複習挑戰不重複計分）';
                     spawn3DCelebration(currentQuizBook.id);
                 }
@@ -3031,7 +2791,6 @@
             }
         }
 
-        // 過關畫面直接提交讀後心得
         function submitPostQuizReflection() {
             if (!currentStudent || !currentQuizBook || postQuizJournalSubmitted) return;
             const content = document.getElementById('post-quiz-reflection').value.trim();
@@ -3045,9 +2804,7 @@
             document.getElementById('post-quiz-journal-box').classList.add('hidden');
         }
 
-        // =========================================================================
-        // 7. 閱讀心得、獎勵兌換與裝扮切換（自動同步至 Google 試算表）
-        // =========================================================================
+        // 7. 閱讀心得、獎勵兌換與裝扮切換
         function recordJournalAndSync(bookTitle, content) {
             if (!currentStudent) return;
             currentStudent.state.journals.unshift({
@@ -3213,7 +2970,6 @@
             }[m]));
         }
 
-        // 啟動初始化
         window.onload = function () {
             renderIslandsMap();
             init3DWorld();
